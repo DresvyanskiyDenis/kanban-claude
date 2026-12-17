@@ -1,0 +1,77 @@
+---
+interface Testimonial {
+  name: string;
+  role?: string;
+  text: string;
+  rating?: number;
+}
+
+interface Props {
+  headline?: string;
+  subheadline?: string;
+  testimonials?: Testimonial[];
+}
+
+const {
+  headline = 'Kundenstimmen',
+  subheadline = 'Was unsere Kunden über uns sagen',
+  testimonials = [
+    {
+      name: 'Anna M.',
+      role: 'Stammkundin',
+      text: 'Ausgezeichneter Service und sehr freundliches Personal. Ich komme immer wieder gerne.',
+      rating: 5,
+    },
+    {
+      name: 'Thomas K.',
+      role: 'Kunde seit 2023',
+      text: 'Professionell, zuverlässig und immer ein offenes Ohr. Kann ich nur empfehlen!',
+      rating: 5,
+    },
+    {
+      name: 'Sarah L.',
+      role: 'Kundin',
+      text: 'Tolle Atmosphäre und hervorragende Qualität. Immer meine erste Wahl.',
+      rating: 5,
+    },
+  ],
+} = Astro.props;
+
+const renderStars = (rating: number = 5) => {
+  return Array.from({ length: 5 }, (_, i) => (
+    i < rating ? '★' : '☆'
+  )).join('');
+};
+---
+
+<section id="bewertungen" class="py-16 md:py-24 bg-[var(--color-paper-2)]">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="text-center mb-12">
+      <h2 class="text-[var(--text-2xl)] md:text-[var(--text-3xl)] font-bold text-[var(--color-ink)] mb-4">
+        {headline}
+      </h2>
+      <p class="text-[var(--text-md)] text-[var(--color-ink-muted)] max-w-2xl mx-auto">
+        {subheadline}
+      </p>
+    </div>
+
+    <div class="grid md:grid-cols-3 gap-8">
+      {testimonials.map((testimonial) => (
+        <div class="bg-[var(--color-paper)] p-6 rounded-[var(--radius-lg)] border border-[var(--color-border)]">
+          <div class="text-[var(--color-accent)] text-2xl mb-4" aria-label={`Bewertung: ${testimonial.rating} von 5 Sternen`}>
+            {renderStars(testimonial.rating)}
+          </div>
+          <p class="text-[var(--color-ink)] mb-4 italic">
+            "{testimonial.text}"
+          </p>
+          <div class="border-t border-[var(--color-border)] pt-4">
+            <p class="font-semibold text-[var(--color-ink)]">{testimonial.name}</p>
+            {testimonial.role && (
+              <p class="text-sm text-[var(--color-ink-muted)]">{testimonial.role}</p>
+            )}
+          </div>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>

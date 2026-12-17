@@ -1,0 +1,1012 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title data-placeholder>Deck title</title>
+<link rel="icon" href="data:,">
+<style>
+/* ══ stage, motion, geometry ═══════════════════════════════════════════════
+   Structural values. NOT part of the brand layer: a brand pack chooses the
+   colours and the faces, never the slide size, the print scale or the curve.
+   Keeping these outside the swap markers is why pasting a real brand pack
+   cannot collapse the deck to 0×0. */
+:root{
+  /* motion */
+  --e:cubic-bezier(.22,1,.36,1);       /* ease-out-expo, the only curve */
+  --t-slide:340ms;
+  --t-reveal:360ms;
+  --t-stagger:60ms;
+
+  /* The design size is declared ONCE and read by the stage, the deck box and
+     fit() alike — the 16:9 / 1920×1080 pair is otherwise hard-wired in three
+     places that have to change together. */
+  --design-w:1920;
+  --design-h:1080;
+  /* Print scale. NOT a taste value: K = printable-width / design-width. A4
+     landscape at 10 mm side margins gives ~1047 px printable, and 1047/1920 ≈
+     .545. The printed slide keeps its 1920 px width, because every device below
+     sits at an absolute x. Change @page margins or --design-w and this number is
+     recomputed, never nudged. */
+  --print-zoom:.545;
+  --bar:8px;                           /* the marker's width */
+}
+
+/* ════════════════════════════════════════════════════════════════════════════
+   BRAND PACK · BEGIN
+   Everything from here to the END marker is the brand pack: skills/brand/brands/<name>/tokens.css,
+   pasted verbatim. Custom properties, color-scheme and @font-face only (contract §8). */
+/* Dresvyanskiy design: brand pack. The deck form of DESIGN.md next to this file, which is the
+ * single source; brand-lint.mjs fails when the two name different hex values.
+ *
+ * Contract (deck-contract.md §8): this block sets only custom properties, color-scheme and
+ * @font-face. Never geometry, never a selector other than :root. Every name the deck reads is a
+ * --deck-* name; the deck's mapping block, outside the markers, turns them into component names.
+ * The stations, the spine, the type scale and the chart rules are geometry: they live in the
+ * starter, not here.
+ */
+
+/* Onest and JetBrains Mono (SIL OFL 1.1, licences in fonts/), static TTFs, 400 and 700 only.
+ * The deck folder ships them as siblings in fonts/ (never base64); the PPTX export embeds each. */
+@font-face{font-family:"Onest";font-weight:400;font-style:normal;font-display:block;
+  src:url("fonts/Onest-Regular.ttf") format("truetype")}
+@font-face{font-family:"Onest";font-weight:700;font-style:normal;font-display:block;
+  src:url("fonts/Onest-Bold.ttf") format("truetype")}
+@font-face{font-family:"JetBrains Mono";font-weight:400;font-style:normal;font-display:block;
+  src:url("fonts/JetBrainsMono-Regular.ttf") format("truetype")}
+@font-face{font-family:"JetBrains Mono";font-weight:700;font-style:normal;font-display:block;
+  src:url("fonts/JetBrainsMono-Bold.ttf") format("truetype")}
+
+:root{
+  color-scheme: light;
+
+  /* raw palette */
+  --ds-canvas: #ffffff;
+  --ds-plate: #f3f5f8;
+  --ds-brand-tint: #e9ecfd;
+  --ds-ink: #000000;
+  --ds-ink-2: #333b49;
+  --ds-ink-note: #586174;
+  --ds-rule: #d7dbe3;
+  --ds-rule-strong: #868e9c;
+  --ds-brand: #2740ea;
+  --ds-brand-deep: #1a2bb0;
+  --ds-on-brand-soft: #d9defc;
+  --ds-rule-on-brand: #6f81f2;
+  --ds-data-2: #d9591a;
+  --ds-data-3: #0f9e8a;
+  --ds-data-4: #a23b8f;
+  --ds-data-context: #7c8594;
+
+  /* surfaces; the inverse surface is the ultramarine section opener */
+  --deck-color-bg: var(--ds-canvas);
+  --deck-color-bg-subtle: var(--ds-plate);
+  --deck-color-bg-muted: var(--ds-plate);
+  --deck-color-bg-panel: var(--ds-plate);
+  --deck-color-bg-focus: var(--ds-brand-tint);
+  --deck-color-bg-inverse: var(--ds-brand);
+  --deck-color-bg-inverse-muted: var(--ds-brand-deep);
+  --deck-color-scrim: rgba(0, 0, 0, 0.55);
+
+  /* text */
+  --deck-color-text: var(--ds-ink);
+  --deck-color-text-muted: var(--ds-ink-2);
+  --deck-color-text-subtle: var(--ds-ink-note);
+  --deck-color-text-inverse: var(--ds-canvas);
+  --deck-color-text-inverse-muted: var(--ds-on-brand-soft);
+  --deck-color-text-inverse-subtle: var(--ds-on-brand-soft);
+
+  /* lines: rules, spine, grid (subtle); axes, plate and image outlines (strong) */
+  --deck-color-border-subtle: var(--ds-rule);
+  --deck-color-border-strong: var(--ds-rule-strong);
+  --deck-color-border-inverse: var(--ds-rule-on-brand);
+  --deck-color-border-inverse-strong: var(--ds-on-brand-soft);
+
+  /* the one accent */
+  --deck-color-accent: var(--ds-brand);
+  --deck-color-accent-ink: var(--ds-brand);
+  --deck-color-accent-on-dark: var(--ds-canvas);
+  --deck-color-text-on-accent: var(--ds-canvas);
+
+  /* chart slots in fixed order: 1 focus, 2-4 only when three or more series are named,
+   * 5 context grey only beside slot 1. Text never wears a series colour: the -ink partners
+   * are text inks. */
+  --deck-tone-1: var(--ds-brand);        --deck-tone-1-ink: var(--ds-brand);
+  --deck-tone-2: var(--ds-data-2);       --deck-tone-2-ink: var(--ds-ink-2);
+  --deck-tone-3: var(--ds-data-3);       --deck-tone-3-ink: var(--ds-ink-2);
+  --deck-tone-4: var(--ds-data-4);       --deck-tone-4-ink: var(--ds-ink-2);
+  --deck-tone-5: var(--ds-data-context); --deck-tone-5-ink: var(--ds-ink-note);
+  --deck-tone-6: var(--ds-ink-2);        --deck-tone-6-ink: var(--ds-ink-2);
+
+  /* status: the design names none; borrowed from the chart slots, always with a word */
+  --deck-color-success: var(--ds-data-3); --deck-color-success-ink: var(--ds-ink-2);
+  --deck-color-warning: var(--ds-data-2); --deck-color-warning-ink: var(--ds-ink-2);
+  --deck-color-error: var(--ds-data-4);   --deck-color-error-ink: var(--ds-ink-2);
+
+  /* square corners; 2px only on inline code */
+  --deck-radius: 0px;
+  --deck-radius-sm: 2px;
+
+  --deck-font-heading: "Onest", Arial, sans-serif;
+  --deck-font-body: "Onest", Arial, sans-serif;
+  --deck-font-mono: "JetBrains Mono", "Courier New", monospace;
+}
+
+/* Dark (the D key, or an OS in dark mode): derived, the design defines none. Black sheet, the
+ * light ramp's greys reused for text and lines, ultramarine kept for fills and openers. */
+@media (prefers-color-scheme:dark){
+  :root:where(:not([data-theme="light"])){
+    color-scheme: dark;
+    --deck-color-bg: var(--ds-ink);
+    --deck-color-bg-subtle: var(--ds-ink);
+    --deck-color-bg-muted: var(--ds-ink-2);
+    --deck-color-bg-panel: var(--ds-ink-2);
+    --deck-color-bg-focus: var(--ds-brand-deep);
+    --deck-color-text: var(--ds-canvas);
+    --deck-color-text-muted: var(--ds-rule);
+    --deck-color-text-subtle: var(--ds-rule-strong);
+    --deck-color-border-subtle: var(--ds-ink-2);
+    --deck-color-border-strong: var(--ds-data-context);
+    --deck-color-accent-ink: var(--ds-rule-on-brand);
+    --deck-tone-1-ink: var(--ds-rule-on-brand);
+    --deck-tone-2-ink: var(--ds-rule);
+    --deck-tone-3-ink: var(--ds-rule);
+    --deck-tone-4-ink: var(--ds-rule);
+    --deck-tone-5-ink: var(--ds-rule-strong);
+    --deck-tone-6: var(--ds-rule);
+    --deck-tone-6-ink: var(--ds-rule);
+    --deck-color-success-ink: var(--ds-rule);
+    --deck-color-warning-ink: var(--ds-rule);
+    --deck-color-error-ink: var(--ds-rule);
+  }
+}
+:root[data-theme="dark"]{
+    color-scheme: dark;
+    --deck-color-bg: var(--ds-ink);
+    --deck-color-bg-subtle: var(--ds-ink);
+    --deck-color-bg-muted: var(--ds-ink-2);
+    --deck-color-bg-panel: var(--ds-ink-2);
+    --deck-color-bg-focus: var(--ds-brand-deep);
+    --deck-color-text: var(--ds-canvas);
+    --deck-color-text-muted: var(--ds-rule);
+    --deck-color-text-subtle: var(--ds-rule-strong);
+    --deck-color-border-subtle: var(--ds-ink-2);
+    --deck-color-border-strong: var(--ds-data-context);
+    --deck-color-accent-ink: var(--ds-rule-on-brand);
+    --deck-tone-1-ink: var(--ds-rule-on-brand);
+    --deck-tone-2-ink: var(--ds-rule);
+    --deck-tone-3-ink: var(--ds-rule);
+    --deck-tone-4-ink: var(--ds-rule);
+    --deck-tone-5-ink: var(--ds-rule-strong);
+    --deck-tone-6: var(--ds-rule);
+    --deck-tone-6-ink: var(--ds-rule);
+    --deck-color-success-ink: var(--ds-rule);
+    --deck-color-warning-ink: var(--ds-rule);
+    --deck-color-error-ink: var(--ds-rule);
+}
+/* ════════════════════════════ BRAND PACK · END ════════════════════════════ */
+
+/* ══ mapping: brand names → component names ════════════════════════════════
+   The only place the two vocabularies meet. Every value here is a var() — no literal colour, no literal family — so the swap stays
+   total. A pack that omits an optional name (a text partner, an on-dark
+   variant) does not get one derived: a mix would export as a colour PowerPoint cannot read
+   (contract §7), so a pack names every --deck-* token this block reads. */
+:root{
+  --plane:var(--deck-color-bg-subtle);
+  --paper:var(--deck-color-bg);
+  --paper-2:var(--deck-color-bg-muted);
+  --focus:var(--deck-color-bg-focus);
+  --graphite:var(--deck-color-bg-inverse);
+  --paper-2-on-dark:var(--deck-color-bg-inverse-muted);
+  --scrim:var(--deck-color-scrim);
+
+  --r:var(--deck-radius);
+  --r-sm:var(--deck-radius-sm);
+
+  --ink:var(--deck-color-text);
+  --ink-2:var(--deck-color-text-muted);
+  --ink-3:var(--deck-color-text-subtle);
+  --ink-on-dark:var(--deck-color-text-inverse);
+  --ink-2-on-dark:var(--deck-color-text-inverse-muted);
+  --ink-3-on-dark:var(--deck-color-text-inverse-subtle);
+
+  --rule:var(--deck-color-border-subtle);
+  --axis:var(--deck-color-border-strong);
+  --rule-on-dark:var(--deck-color-border-inverse);
+  --axis-on-dark:var(--deck-color-border-inverse-strong);
+
+  /* A brand colour is a fill. The -ink partner is the only version allowed to
+     carry text: --brand itself may be a colour no body copy can sit in. */
+  --brand:var(--deck-color-accent);
+  --brand-ink:var(--deck-color-accent-ink);
+  --brand-on-dark:var(--deck-color-accent-on-dark);
+  --on-brand:var(--deck-color-text-on-accent);
+
+  --panel-bg:var(--deck-color-bg-panel);
+
+  /* Chart slots in fixed order, each with its text partner: --k1 is the focus,
+     --k2..--k4 only when three or more series are named, --k5 the context grey
+     that only ever stands beside --k1. --k6 is a neutral for anything else. */
+  --k1:var(--deck-tone-1); --k1-ink:var(--deck-tone-1-ink);
+  --k2:var(--deck-tone-2); --k2-ink:var(--deck-tone-2-ink);
+  --k3:var(--deck-tone-3); --k3-ink:var(--deck-tone-3-ink);
+  --k4:var(--deck-tone-4); --k4-ink:var(--deck-tone-4-ink);
+  --k5:var(--deck-tone-5); --k5-ink:var(--deck-tone-5-ink);
+  --k6:var(--deck-tone-6); --k6-ink:var(--deck-tone-6-ink);
+
+  --ok:var(--deck-color-success); --ok-ink:var(--deck-color-success-ink);
+  --warn:var(--deck-color-warning); --warn-ink:var(--deck-color-warning-ink);
+  --risk:var(--deck-color-error); --risk-ink:var(--deck-color-error-ink);
+
+  --font-body:var(--deck-font-body);
+  --font-display:var(--deck-font-heading);
+  --font-mono:var(--deck-font-mono);
+}
+
+
+/* ══ design space ══════════════════════════════════════════════════════════
+   1920×1080 CSS px, scaled to the viewport by zoom:var(--k) on #deck.
+   Every size inside #deck is an absolute px in THAT space: no vw, no vh, no
+   clamp(). The PPTX export maps the 1920 px width onto a 13.333 in slide (1 px = 0.5 pt),
+   and a fluid unit would make that map depend on whatever window the deck was open in. */
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--plane)}
+body{font-family:var(--font-body);color:var(--ink);
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+/* #stage is OUTSIDE #deck, so the viewport units here are invisible to the
+   exporter (contract §1). At a 1920×1080 viewport it measures 1920×1080 and
+   --k resolves to exactly 1. */
+main#stage{position:absolute;inset:0;margin:auto;overflow:hidden;background:var(--paper);
+  width:min(100vw,calc(100vh * var(--design-w) / var(--design-h)));
+  height:min(100vh,calc(100vw * var(--design-h) / var(--design-w)))}
+#deck{position:absolute;top:0;left:0;
+  width:calc(var(--design-w) * 1px);height:calc(var(--design-h) * 1px);
+  /* zoom, never transform:scale(): Chrome lays SVG text out against the transform's scale and
+     can keep a stale value, drifting labels off their boxes at non-unit --k. zoom forces a real
+     relayout. At --k = 1, the export viewport, the two are identical, so the exporter is
+     unaffected. Print scales with zoom for the same reason (contract §6). */
+  zoom:var(--k,1);background:var(--paper)}
+
+/* ══ chrome ════════════════════════════════════════════════════════════════
+   Everything here carries data-export="skip": presenter furniture that would
+   become an undeletable shape on every PPTX slide. It lives in the band above
+   the head rule: the running section name in the margin, the reveal dots at
+   the right edge of the content column. */
+#topbar{position:absolute;top:32px;left:88px;width:412px;text-align:right;z-index:3;
+  font:400 24px/32px var(--font-mono);color:var(--ink-3);white-space:nowrap;overflow:hidden;
+  text-overflow:ellipsis;transition:opacity .3s var(--e)}
+#topbar b{font-weight:400}
+#rail{position:absolute;top:44px;right:88px;z-index:3;display:flex;gap:8px}
+#dots i{display:inline-block;width:8px;height:8px;margin-left:8px;background-color:var(--rule);
+  transition:background-color .2s ease}
+#dots i.done{background-color:var(--axis)}
+#dots i.now{background-color:var(--ink)}
+#deck[data-layout="cover"] #topbar,#deck[data-layout="cover"] #rail,#deck[data-layout="opener"] #topbar{opacity:0}
+#deck[data-surface="dark"] #topbar,#deck[data-surface="dark"] #rail{
+  --ink:var(--ink-on-dark);--ink-3:var(--ink-3-on-dark);
+  --rule:var(--rule-on-dark);--axis:var(--axis-on-dark)}
+kbd{display:inline-block;font:inherit;color:var(--ink-2);background-color:var(--paper-2);
+  border:2px solid var(--axis);border-radius:var(--r-sm);min-width:32px;text-align:center;
+  padding:0 6px;line-height:28px}
+.keys{position:absolute;top:1016px;left:532px;margin:0;font:400 24px/32px var(--font-mono);
+  color:var(--ink-3)}
+
+/* ══ slides ════════════════════════════════════════════════════════════════
+   section.slide is a DIRECT child of #deck (contract §2). A slide is a sheet
+   hung from fixed stations; everything on it is placed in absolute px. */
+.slide{position:absolute;inset:0;padding:0;opacity:0;pointer-events:none;
+  overflow:hidden;background-color:var(--paper);transition:opacity .22s ease}
+.slide.on{opacity:1;pointer-events:auto}
+#deck[data-dir="f"] .slide.on{animation:enterF var(--t-slide) var(--e)}
+#deck[data-dir="b"] .slide.on{animation:enterB var(--t-slide) var(--e)}
+@keyframes enterF{from{transform:translateX(28px)}to{transform:none}}
+@keyframes enterB{from{transform:translateX(-28px)}to{transform:none}}
+
+/* Reveals. The BASE state is visible: a deck opened with JS off, printed,
+   exported or screenshotted by a headless renderer shows every slide whole.
+   JS opts into stepping by setting data-mode on #deck, and ?all leaves it
+   off. A reveal that defaults to hidden is one stalled transition away from
+   shipping a blank slide. */
+[data-r]{opacity:1;transform:none}
+#deck[data-mode="step"] [data-r]{opacity:0;transform:translateY(14px);
+  transition:opacity var(--t-reveal) var(--e),transform var(--t-reveal) var(--e);
+  transition-delay:calc(var(--i,0) * var(--t-stagger))}
+#deck[data-mode="step"] [data-r].sh{opacity:1;transform:none}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;
+    transition-duration:.01ms!important}
+}
+
+/* ══ stations, spine, bands ════════════════════════════════════════════════
+   The grid: twelve 116 px columns, 32 px gutters, 88 px margins. The margin
+   zone is x 88–500, the spine x 515–517, the content x 532–1832.
+   Stations are fixed per deck; a slide may leave one out, never move one:
+     head rule 96      headline from 128
+     evidence rule 344 (claim slide) content 376–952
+     evidence rule 232 (title slide) content 264–952
+     foot rule 984     title block 1016–1048
+   Rules and the spine are real 2 px divs, never borders: a one-sided border
+   exports as a picture (contract §7). 2 px is also the overlap gate's
+   allowance, so a rule may cross the spine; anything thicker could not, and a
+   headline that runs into the next rule is refused as overlap. */
+.slide>.rule{position:absolute;left:0;width:1920px;height:2px;background-color:var(--rule)}
+.rule.at-head{top:96px}
+.rule.at-claim{top:344px}
+.rule.at-title{top:232px}
+.rule.at-foot{top:984px}
+.slide>.spine{position:absolute;left:515px;top:98px;width:2px;height:982px;
+  background-color:var(--rule)}
+
+/* A band is one horizontal zone: the margin column (.m, right-aligned on 500)
+   and the content column (.c, left-aligned on 532). Text in both starts at the
+   band's top, so a witness note sits level with the block it testifies for. */
+.band{position:absolute;left:88px;width:1744px;display:grid;
+  grid-template-columns:412px 1300px;column-gap:32px;align-items:start}
+.band>.m{grid-column:1;grid-row:1;min-width:0;text-align:right}
+.band>.c{grid-column:2;grid-row:1;min-width:0}
+.band.head{top:128px}
+.band.ev{top:376px;height:576px;grid-template-rows:576px}
+.band.ev.t{top:264px;height:688px;grid-template-rows:688px}
+.band.tb{top:1016px}
+/* wide variant: all twelve columns, no spine, the witness notes in one row
+   directly above the foot rule */
+.slide[data-wide] .band:not(.tb)>.c{grid-column:1/-1}
+.slide[data-wide] .band:not(.tb)>.m{display:none}
+.band.wn{top:928px;display:flex;gap:48px}
+
+/* ══ type ══════════════════════════════════════════════════════════════════
+   One scale, absolute px in the design space, line heights on the 8 px unit.
+   Nothing is under 24 px (the note size); body is 28 px. Weights 400 and 700
+   only: the exporter writes 600+ as bold, so a third weight changes width.
+   Sentence case everywhere; no capitals or tracking on labels. */
+.cover-t,.stmt,.claim,.title,.bignum{font-family:var(--font-display);font-weight:700;margin:0;
+  color:var(--ink)}
+.cover-t{font-size:136px;line-height:136px;letter-spacing:-3px}
+.stmt{font-size:112px;line-height:120px;letter-spacing:-2px}
+.claim{font-size:88px;line-height:96px;letter-spacing:-2px}
+.title{font-size:64px;line-height:72px;letter-spacing:-1px}
+/* the two-tone claim: the observation in ink, the consequence in the accent.
+   Each is one line; a wrap is a claim over its budget. One per slide. */
+.setup,.consequence{display:block}
+.consequence{color:var(--brand-ink)}
+.lead{font-size:40px;line-height:56px;color:var(--ink);margin:0;max-width:1152px}
+p{font-size:28px;line-height:40px;color:var(--ink);margin:0}
+.c>p,.col>p{max-width:1004px}
+b,strong{font-weight:700;color:var(--ink)}
+.h3{font-size:40px;line-height:56px;font-weight:700;margin:0;color:var(--ink)}
+.sub{color:var(--ink-2)}
+/* everything measured is mono: notes, figures, ticks, code */
+.note,.witness,.fig,code,pre,.tb p{font-family:var(--font-mono);font-variant-ligatures:none}
+.note,.witness,.tb p{font-size:24px;line-height:32px;color:var(--ink-3)}
+.witness{margin:0}
+.fig{font-size:28px;line-height:40px}
+/* inline code: an inline box with its own fill becomes a mis-sized shape in a
+   PPTX, so it is an inline-block */
+code{display:inline-block;font-size:inherit;color:var(--ink);background-color:var(--paper-2);
+  border-radius:var(--r-sm);padding:0 8px}
+
+/* ══ devices ═══════════════════════════════════════════════════════════════ */
+/* marker: an 8 px accent bar as the first child of a flex row, 32 px before the
+   text. Beside a quote, or beside the one row the claim is about. */
+.marker{flex:0 0 var(--bar);width:var(--bar);align-self:stretch;background-color:var(--brand)}
+/* plate: a fill and a full four-sided border, square. For what is not prose. */
+.plate{background-color:var(--panel-bg);border:2px solid var(--axis);border-radius:var(--r);
+  padding:32px}
+/* a horizontal or vertical 2 px rule between blocks, a real element */
+.hl{height:2px;background-color:var(--rule);flex:none}
+.vl{width:2px;background-color:var(--rule)}
+
+/* ══ title block ═══════════════════════════════════════════════════════════
+   Written by the script on every slide but the cover: the number in the margin,
+   the deck title (<title>) at 532, the date (#deck data-date) at 1832. */
+.tb>.c{display:flex;justify-content:space-between;gap:32px}
+
+/* ══ archetype: cover ══════════════════════════════════════════════════════
+   The claim from y 128, its last line the consequence; one lead sentence 48 px
+   below; speaker, venue and date as witness notes. No title block. */
+.cover-t+.lead{margin-top:48px;color:var(--ink-2)}
+
+/* ══ archetype: opener (section divider) ═══════════════════════════════════
+   The one filled slide. data-invert re-points the tokens: rules and spine turn
+   rule-on-brand, notes and the title block on-brand-soft. */
+.slide[data-invert]{--paper:var(--graphite);--paper-2:var(--paper-2-on-dark);
+  --panel-bg:var(--paper-2-on-dark);
+  --ink:var(--ink-on-dark);--ink-2:var(--ink-2-on-dark);--ink-3:var(--ink-3-on-dark);
+  --rule:var(--rule-on-dark);--axis:var(--axis-on-dark);--brand-ink:var(--brand-on-dark);
+  background-color:var(--graphite);color:var(--ink)}
+.stmt+.lead{margin-top:48px}
+
+/* ══ archetype: rows — the dense workhorse ═════════════════════════════════
+   A label and a finding per row, 2 px rules between rows. Rows keep their own
+   height: the sheet below the last one stays empty. The one row the claim is
+   about carries the marker; the marker column is reserved on every row so the
+   labels align. */
+.rows{display:flex;flex-direction:column}
+.row{display:grid;grid-template-columns:var(--bar) 240px minmax(0,1fr);column-gap:32px;
+  padding:16px 0}
+.row>.marker{grid-column:1;grid-row:1}
+.row>.k{grid-column:2;grid-row:1;font-size:28px;line-height:40px;font-weight:700}
+.row>.v{grid-column:3;grid-row:1;color:var(--ink-2)}
+.row>.v b{color:var(--ink)}
+.rows.asks .row{grid-template-columns:var(--bar) 64px minmax(0,1fr)}
+.rows.asks .k{font-family:var(--font-mono);font-weight:400}
+
+/* ══ archetype: split — two columns, a 2 px rule between ═══════════════════ */
+.split{display:grid;grid-template-columns:minmax(0,1fr) 2px minmax(0,1fr);column-gap:48px;
+  height:100%}
+.split>.col{display:flex;flex-direction:column;gap:16px;min-width:0}
+/* big number: one measured figure, its unit on the baseline beside it, the
+   comparison in body type below */
+.bignum{font-size:240px;line-height:240px;letter-spacing:-6px}
+.bignum .u{font-size:40px;line-height:56px;letter-spacing:0;font-weight:400;margin-left:16px}
+
+/* ══ archetype: data — a column chart built from divs ══════════════════════
+   Bars start at zero and are square. The axis is 2 px rule-strong, gridlines
+   2 px rule, horizontal only; ticks in note type. Values sit on their bars and
+   categories under them, in text inks: a series colour is never text. Focus
+   series --k1, the rest --k5; --k2..--k4 only when three or more series are
+   named, and never beside --k5. Each bar sets --h, its share of the top tick. */
+.chart{display:grid;grid-template-columns:96px minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;
+  column-gap:24px;row-gap:16px;height:100%}
+/* --at is a tick's height as a fraction of the plot. The tick column reaches
+   16 px past the plot at both ends so a label centred on the top or bottom
+   gridline stays inside its box. */
+.chart .yt{grid-column:1;grid-row:1;position:relative;margin:-16px 0}
+.chart .yt span{position:absolute;right:0;bottom:calc(var(--at) * (100% - 32px))}
+.chart .plot{grid-column:2;grid-row:1;position:relative}
+.chart .gl{position:absolute;left:0;right:0;height:2px;bottom:calc(var(--at) * (100% - 2px));
+  background-color:var(--rule)}
+.chart .ax{position:absolute;left:0;right:0;bottom:0;height:2px;background-color:var(--axis)}
+.chart .bars{position:absolute;left:0;right:0;top:0;bottom:2px;display:flex;gap:32px}
+.chart .bar{flex:1 1 0;display:flex;flex-direction:column;justify-content:flex-end;gap:8px;
+  min-width:0}
+.chart .bar i{display:block;height:var(--h);background-color:var(--s,var(--k5))}
+.chart .bar .fig{text-align:left}
+.chart .xl{grid-column:2;grid-row:2;display:flex;gap:32px}
+.chart .xl span{flex:1 1 0;min-width:0;font-size:28px;line-height:40px}
+.s1{--s:var(--k1)} .s2{--s:var(--k2)} .s3{--s:var(--k3)} .s4{--s:var(--k4)}
+
+/* ══ archetype: table — a real table, ruled as a full grid ═════════════════
+   Every cell bordered on all four sides (the look, and no one-sided border).
+   Rows are 72 px: six under a claim, eight under a title. One focus cell or
+   row on --focus. Numbers in mono, right-aligned, the unit in the header. */
+table.grid{border-collapse:collapse;width:100%}
+table.grid th,table.grid td{border:2px solid var(--rule);padding:16px 24px;text-align:left;
+  vertical-align:top;font-size:28px;line-height:40px;color:var(--ink);font-weight:400}
+table.grid thead th{background-color:var(--paper-2);font-family:var(--font-mono);
+  font-size:24px;font-weight:700}
+table.grid td.n,table.grid th.n{text-align:right;font-family:var(--font-mono)}
+table.grid .focus,table.grid .focus td{background-color:var(--focus)}
+
+/* ══ archetype: code — a plate holding a pre ═══════════════════════════════
+   At most 14 lines of 73 characters. Three inks only: code, comment, and the
+   tokens the slide is about. One focused line as a block span on --focus. */
+.plate.code{padding:32px 0}
+.plate>pre{margin:0;padding:0 32px;font-size:28px;line-height:40px;color:var(--ink);white-space:pre}
+pre .cm{color:var(--ink-3)}
+pre .tk{color:var(--brand-ink)}
+pre .fl{display:block;background-color:var(--focus);margin:0 -32px;padding:0 32px}
+
+/* ══ archetype: statement — a quote with its marker ════════════════════════ */
+.quote{display:flex;gap:32px;margin:0}
+.quote p{font-size:56px;line-height:72px;letter-spacing:-1px;max-width:none}
+
+/* ══ archetype: picture — a screenshot or photo, square, fully outlined ═════
+   A real <img> from photos/, never a background image or a data URI. */
+/* capped at the evidence band (576, 688 on title slides): its grid row has no height for 100% */
+.shot{display:block;max-width:100%;max-height:576px;box-sizing:border-box;border:2px solid var(--axis);
+  border-radius:var(--r)}
+.ev.t .shot{max-height:688px}
+
+/* ══ speaker notes ═════════════════════════════════════════════════════════
+   A real element, hidden with display:none. The exporter reads textContent;
+   a data-* attribute yields empty notes pages (contract §4). */
+.notes{display:none}
+body.notes-on .slide.on .notes{display:block;position:absolute;left:0;right:0;bottom:0;
+  z-index:4;background-color:var(--paper);border:2px solid var(--axis);
+  padding:16px 88px 24px;font-size:28px;line-height:40px;color:var(--ink-2);
+  max-height:46%;overflow:auto}
+
+/* ══ overview overlay ══════════════════════════════════════════════════════ */
+#idx{position:absolute;inset:0;z-index:9;padding:64px 88px;overflow:auto;
+  background-color:var(--paper)}
+#idx[hidden]{display:none}
+#idx h2{margin:0 0 8px;font-size:40px;font-weight:700}
+#idx>p{margin:0 0 24px;font:400 24px/32px var(--font-mono);color:var(--ink-3)}
+#idx ol{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(3,1fr);
+  gap:8px 32px}
+#idx button{font:inherit;font-size:28px;width:100%;text-align:left;background:none;
+  border:2px solid transparent;padding:8px;color:var(--ink-2);cursor:pointer;
+  display:flex;gap:16px;align-items:baseline}
+#idx button .n{min-width:40px;font-family:var(--font-mono);font-size:24px;color:var(--ink-3)}
+#idx button:hover,#idx button.cur{color:var(--ink);border-color:var(--axis)}
+
+/* ══ print / PDF handout ═══════════════════════════════════════════════════
+   zoom, never transform:scale — Chrome paginates in untransformed space and
+   drops flex-grown children of a transformed box. The slide keeps its 1920 px
+   width so every absolute position holds; --print-zoom fits it to the page.
+   Notes print under the sheet. Changing @page margins means recomputing it. */
+@page{size:A4 landscape;margin:8mm 10mm}
+@media print{
+  html,body{height:auto;overflow:visible;background:#fff}
+  main#stage{position:static;width:auto;height:auto;overflow:visible;margin:0}
+  #deck{position:static;width:auto;height:auto;transform:none;background:#fff}
+  #rail,#idx,#topbar,[data-export="skip"]{display:none}
+  .slide{opacity:1;position:relative;inset:auto;overflow:visible;animation:none;
+    width:calc(var(--design-w) * 1px);height:calc(var(--design-h) * 1px)}
+  [data-r]{opacity:1;transform:none}
+  .print-page{break-after:page;zoom:var(--print-zoom)}
+  .print-page:last-of-type{break-after:auto}
+  .slide .notes{display:block;position:absolute;top:calc(var(--design-h) * 1px);left:88px;
+    right:88px;padding:24px 0 0;font-size:28px;line-height:40px;color:#000}
+  .slide .notes b{color:inherit}
+}
+
+</style>
+</head>
+<body>
+<main id="stage">
+<div id="deck" data-layout="cover" data-date="2026-01-01">
+
+  <div id="topbar" data-export="skip"><b id="chipT"></b></div>
+
+<!-- ═══ 1 · cover ══════════════════════════════════════════════════════════
+     One per deck. Carries the claim, not the agenda: its last line is the
+     consequence. A cover whose title is a topic, not a claim, stays all ink.  -->
+<section class="slide" data-archetype="cover" data-key="cover"
+         data-title="Cover" data-act="Opening">
+  <div class="rule at-head"></div><div class="rule at-foot"></div><div class="spine"></div>
+  <div class="band head" data-r="1">
+    <p class="witness m">Presenter name<br>Venue or meeting<br>Date</p>
+    <div class="c">
+      <h1 class="cover-t" data-placeholder><span class="setup">The deck's claim,</span>
+        <span class="consequence">in two lines.</span></h1>
+      <p class="lead">What the audience should know or decide by the last slide. One sentence;
+        the deck argues it.</p>
+    </div>
+  </div>
+  <p class="keys" data-export="skip"><kbd>→</kbd> step  <kbd>↓</kbd> slide  <kbd>O</kbd> overview
+    <kbd>N</kbd> notes  <kbd>F</kbd> fullscreen  <kbd>P</kbd> print</p>
+  <div class="notes"><b>Notes.</b> The cover holds while the room settles. Say the claim out
+    loud before the first click: the slide is the caption, not the script.</div>
+</section>
+
+<!-- ═══ 2 · opener (section divider) ═══════════════════════════════════════
+     Ultramarine, the one filled slide. Sections are numbered because they are
+     a sequence; nothing else is numbered unless it is one.                 -->
+<section class="slide" data-archetype="opener" data-key="where" data-invert
+         data-title="Where we are" data-act="Where we are">
+  <div class="rule at-head"></div><div class="rule at-foot"></div><div class="spine"></div>
+  <div class="band head" data-r="1">
+    <p class="note m">01 / 04</p>
+    <div class="c">
+      <h2 class="stmt">Where we are</h2>
+      <p class="lead">The one fact about today that the rest of the section answers to.</p>
+    </div>
+  </div>
+  <div class="notes"><b>Notes.</b> Three seconds. A divider the room reads for longer than that
+    is doing a job a headline should be doing.</div>
+</section>
+
+<!-- ═══ 3 · rows — the dense workhorse ═════════════════════════════════════
+     A claim, then rows that each carry a label and a finding. The row the
+     claim is about gets the marker. Witness notes name the data.           -->
+<section class="slide" data-archetype="rows" data-key="evidence"
+         data-title="What the evidence says" data-act="Where we are">
+  <div class="rule at-head"></div><div class="rule at-claim"></div><div class="rule at-foot"></div>
+  <div class="spine"></div>
+  <div class="band head" data-r="1">
+    <h2 class="claim c"><span class="setup">People try it once,</span>
+      <span class="consequence">and few come back.</span></h2>
+  </div>
+  <div class="band ev" data-r="2">
+    <p class="witness m">usage export<br>n = 1,204 sessions<br>Jan to Aug 2026</p>
+    <div class="rows c">
+      <div class="row"><div class="marker"></div><span class="k">Adoption</span>
+        <p class="v"><b>84% opened the tool, 19% came back in week two.</b> The second session has
+          no task waiting for it.</p></div>
+      <div class="hl"></div>
+      <div class="row"><span class="k">Cost</span>
+        <p class="v"><b>Two thirds of spend is re-asking.</b> Caching the first answer beats any
+          model swap on the table.</p></div>
+      <div class="hl"></div>
+      <div class="row"><span class="k">Quality</span>
+        <p class="v"><b>11 of 14 escalations came from three document types.</b></p></div>
+      <div class="hl"></div>
+      <div class="row"><span class="k">Trust</span>
+        <p class="v"><b>Answers with a source were accepted three times as often.</b></p></div>
+    </div>
+  </div>
+  <div class="notes"><b>Notes.</b> Walk the marked row out loud. Leave the rest for the reader;
+    the handout carries them. Source: the usage export named in the margin.</div>
+</section>
+
+<!-- ═══ 4 · data — a column chart from divs ════════════════════════════════
+     The claim states the finding, the chart proves it. The margin block
+     (dataset, n, date, method, unit) is mandatory on a data slide.         -->
+<section class="slide" data-archetype="data" data-key="cost"
+         data-title="What it costs" data-act="What it costs">
+  <div class="rule at-head"></div><div class="rule at-claim"></div><div class="rule at-foot"></div>
+  <div class="spine"></div>
+  <div class="band head" data-r="1">
+    <h2 class="claim c"><span class="setup">Connectors take the most days,</span>
+      <span class="consequence">not the model.</span></h2>
+  </div>
+  <div class="band ev" data-r="2">
+    <p class="witness m">estimate, two pilots<br>scaled by source count<br>±25%<br>engineer-days</p>
+    <div class="chart c">
+      <div class="yt note"><span style="--at:0">0</span><span style="--at:.3333">50</span>
+        <span style="--at:.6667">100</span><span style="--at:1">150</span></div>
+      <div class="plot">
+        <div class="gl" style="--at:.3333"></div><div class="gl" style="--at:.6667"></div>
+        <div class="gl" style="--at:1"></div>
+        <div class="bars">
+          <div class="bar s1"><span class="fig">120</span><i style="--h:80%"></i></div>
+          <div class="bar"><span class="fig">85</span><i style="--h:56.67%"></i></div>
+          <div class="bar"><span class="fig">62</span><i style="--h:41.33%"></i></div>
+          <div class="bar"><span class="fig">48</span><i style="--h:32%"></i></div>
+          <div class="bar"><span class="fig">40</span><i style="--h:26.67%"></i></div>
+        </div>
+        <div class="ax"></div>
+      </div>
+      <div class="xl"><span>Connectors</span><span>Resolution</span><span>Retrieval</span>
+        <span>Evaluation</span><span>Access</span></div>
+    </div>
+  </div>
+  <div class="notes"><b>Notes.</b> Give them the shape, not the numbers: one bar is the build.
+    Source: the pilot estimate in the margin.</div>
+</section>
+
+<!-- ═══ 5 · split — two columns; here with the big-number variant ══════════ -->
+<section class="slide" data-archetype="split" data-key="compare"
+         data-title="Before and after" data-act="What it costs">
+  <div class="rule at-head"></div><div class="rule at-claim"></div><div class="rule at-foot"></div>
+  <div class="spine"></div>
+  <div class="band head" data-r="1">
+    <h2 class="claim c"><span class="setup">Four lookups become one,</span>
+      <span class="consequence">with its source attached.</span></h2>
+  </div>
+  <div class="band ev" data-r="2">
+    <p class="witness m">pilot review<br>12 users, 3 weeks<br>June 2026</p>
+    <div class="split c">
+      <div class="col">
+        <p class="bignum">4<span class="u">tools</span></p>
+        <p>consulted today to answer one question about one part, and reconciled by hand.</p>
+      </div>
+      <div class="vl"></div>
+      <div class="col">
+        <h3 class="h3">With the layer</h3>
+        <p class="sub">The question resolves once. Disagreeing with the answer becomes a
+          conversation about the source, not about the tool.</p>
+      </div>
+    </div>
+  </div>
+  <div class="notes"><b>Notes.</b> Two columns means a real comparison. If the right column is
+    only more detail about the left, it is one column.</div>
+</section>
+
+<!-- ═══ 6 · table — wide variant ═══════════════════════════════════════════
+     A title slide (evidence rule at 232). data-wide drops the spine and moves
+     the witness notes into one row above the foot rule.                    -->
+<section class="slide" data-archetype="table" data-key="results" data-wide
+         data-title="Pilot results" data-act="What it costs">
+  <div class="rule at-head"></div><div class="rule at-title"></div><div class="rule at-foot"></div>
+  <div class="band head" data-r="1"><h2 class="title c">Pilot results by document type</h2></div>
+  <div class="band ev t" data-r="2">
+    <table class="grid c">
+      <thead><tr><th>Document type</th><th class="n">Questions</th><th class="n">Accepted, %</th>
+        <th class="n">Escalated</th></tr></thead>
+      <tbody>
+        <tr><td>Drawings</td><td class="n">412</td><td class="n">61</td><td class="n">5</td></tr>
+        <tr class="focus"><td>Service manuals</td><td class="n">388</td><td class="n">83</td><td class="n">1</td></tr>
+        <tr><td>Change notices</td><td class="n">201</td><td class="n">58</td><td class="n">5</td></tr>
+        <tr><td>Standards</td><td class="n">203</td><td class="n">79</td><td class="n">3</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="band wn" data-r="2"><p class="witness">pilot log</p><p class="witness">n = 1,204</p>
+    <p class="witness">June 2026</p></div>
+  <div class="notes"><b>Notes.</b> The focus row is the one the next slide argues from.</div>
+</section>
+
+<!-- ═══ 7 · code — a plate on a title slide ════════════════════════════════ -->
+<section class="slide" data-archetype="code" data-key="contract"
+         data-title="The contract" data-act="How it works">
+  <div class="rule at-head"></div><div class="rule at-title"></div><div class="rule at-foot"></div>
+  <div class="spine"></div>
+  <div class="band head" data-r="1"><h2 class="title c">The connector contract, in full</h2></div>
+  <div class="band ev t" data-r="2">
+    <p class="witness m">src/connectors/base.py<br>commit 4f1c9e2</p>
+    <div class="plate code c"><pre><span class="cm"># one class per source, versioned</span>
+class Connector:
+    version: str
+<span class="fl">    def fetch(self, since) -&gt; list[<span class="tk">Record</span>]:</span>        ...
+    def owner(self) -&gt; str:
+        ...</pre></div>
+  </div>
+  <div class="notes"><b>Notes.</b> Read the focused line; the rest is there to be checked.</div>
+</section>
+
+<!-- ═══ 8 · statement — a quote with its marker ════════════════════════════
+     A quote without a checkable source is not shown: who, role, where, when
+     go in the margin.                                                       -->
+<section class="slide" data-archetype="statement" data-key="quote"
+         data-title="What they said" data-act="How it works">
+  <div class="rule at-head"></div><div class="rule at-foot"></div><div class="spine"></div>
+  <div class="band head" data-r="1">
+    <p class="witness m">Head of a using<br>department<br>pilot review<br>June 2026</p>
+    <figure class="quote c"><div class="marker"></div>
+      <p>“We did not need a better answer. We needed to know which of the four answers we
+        already had was the one to act on.”</p></figure>
+  </div>
+  <div class="notes"><b>Notes.</b> Read the quote. Do not paraphrase it: the words are the
+    evidence.</div>
+</section>
+
+<!-- ═══ 9 · picture — a screenshot of the real system ══════════════════════
+     A real <img> from photos/, outlined on all four sides, square.          -->
+<section class="slide" data-archetype="picture" data-key="screen"
+         data-title="What it looks like" data-act="How it works">
+  <div class="rule at-head"></div><div class="rule at-claim"></div><div class="rule at-foot"></div>
+  <div class="spine"></div>
+  <div class="band head" data-r="1">
+    <h2 class="claim c"><span class="setup">Each answer names its source,</span>
+      <span class="consequence">so errors find their owner.</span></h2>
+  </div>
+  <div class="band ev" data-r="2">
+    <p class="witness m">pilot UI<br>screenshot<br>June 2026</p>
+    <div class="c"><img class="shot" src="photos/screenshot.png" alt="The pilot answer with its
+      source link" data-placeholder></div>
+  </div>
+  <div class="notes"><b>Notes.</b> Point at the source link, nothing else.</div>
+</section>
+
+<!-- ═══ 10 · close ═════════════════════════════════════════════════════════
+     Close on the claim and where to check it, never on thanks.             -->
+<section class="slide" data-archetype="close" data-key="ask"
+         data-title="The ask" data-act="The ask">
+  <div class="rule at-head"></div><div class="rule at-claim"></div><div class="rule at-foot"></div>
+  <div class="spine"></div>
+  <div class="band head" data-r="1">
+    <h2 class="claim c"><span class="setup">Three decisions, today.</span>
+      <span class="consequence">The first one costs nothing.</span></h2>
+  </div>
+  <div class="band ev" data-r="2">
+    <p class="witness m">deck, notes, data:<br>link goes here</p>
+    <div class="rows asks c">
+      <div class="row"><div class="marker"></div><span class="k">1</span>
+        <p class="v"><b>Name the owners.</b> One person per source, on a list, by December.</p></div>
+      <div class="hl"></div>
+      <div class="row"><span class="k">2</span>
+        <p class="v"><b>Fund two people for 2027.</b> The connectors and the harness that proves
+          them.</p></div>
+      <div class="hl"></div>
+      <div class="row"><span class="k">3</span>
+        <p class="v"><b>Pick the first department.</b> One that agrees to be measured.</p></div>
+    </div>
+  </div>
+  <div class="notes"><b>Notes.</b> Stop on this slide and leave it up while the room reads the
+    link.</div>
+</section>
+
+  <div id="rail" data-export="skip"><span id="dots"></span></div>
+
+  <div id="idx" data-export="skip" hidden>
+    <h2>Overview</h2>
+    <p>↑ ↓ to move, Enter to jump, Esc to close</p>
+    <ol id="idxList"></ol>
+  </div>
+
+</div><!-- /#deck -->
+</main>
+
+<script>
+(function(){
+"use strict";
+
+var deck   = document.getElementById('deck'),
+    chipT  = document.getElementById('chipT'),
+    dotsBox= document.getElementById('dots'),
+    idx    = document.getElementById('idx'),
+    idxList= document.getElementById('idxList'),
+    slides = [].slice.call(deck.querySelectorAll(':scope > section.slide'));
+
+/* ?all — every reveal open. verify and the exporter use it. */
+var ALL = /(^|[?&])all(&|=|$)/.test(location.search);
+if (!ALL) deck.setAttribute('data-mode', 'step');
+
+/* The title block on every slide but the cover: number in the margin, the deck
+   title (<title>) and the date (#deck data-date) in the content column. Written
+   here so inserting a slide never means renumbering by hand. */
+var pad = function(n){ return (n < 10 ? '0' : '') + n; };
+slides.forEach(function(s, i){
+  if (s.getAttribute('data-archetype') === 'cover') return;
+  var band = document.createElement('div'), num = document.createElement('p'),
+      c = document.createElement('div'), title = document.createElement('p'),
+      date = document.createElement('p');
+  band.className = 'band tb'; num.className = 'm'; c.className = 'c';
+  num.textContent = pad(i + 1) + ' / ' + pad(slides.length);
+  title.textContent = document.title;
+  date.textContent = deck.getAttribute('data-date') || '';
+  c.appendChild(title); c.appendChild(date);
+  band.appendChild(num); band.appendChild(c);
+  s.appendChild(band);
+});
+
+/* One flat step list, [{si,r}]. The right arrow walks it; reveals accumulate
+   inside a slide, and a slide with no [data-r] is exactly one step. */
+var STEPS = [];
+slides.forEach(function(s, si){
+  var max = 0;
+  s._rev = [].slice.call(s.querySelectorAll('[data-r]'));
+  s._rev.forEach(function(n){ max = Math.max(max, +n.getAttribute('data-r') || 0); });
+  s._max = max;
+  for (var r = (max ? 1 : 0); r <= max; r++) STEPS.push({ si:si, r:r });
+});
+var N = STEPS.length, cur = 0, curSlide = -1;
+
+slides.forEach(function(s, i){
+  var li = document.createElement('li'), b = document.createElement('button'),
+      n = document.createElement('span');
+  n.className = 'n'; n.textContent = i + 1;
+  b.appendChild(n);
+  b.appendChild(document.createTextNode(s.getAttribute('data-title') || ''));
+  b.addEventListener('click', function(){ go(at(i)); toggleIdx(false); });
+  li.appendChild(b); idxList.appendChild(li);
+});
+
+function render(){
+  var st = STEPS[cur], s = slides[st.si];
+
+  if (st.si !== curSlide){
+    deck.setAttribute('data-dir', st.si > curSlide ? 'f' : 'b');
+    curSlide = st.si;
+    slides.forEach(function(o, i){ o.classList.toggle('on', i === st.si); });
+    deck.setAttribute('data-layout', s.getAttribute('data-archetype') || 'rows');
+    // the chrome lives outside the slide, so an inverted slide has to hand it
+    // the on-dark tokens or the running head goes unreadable on the fill
+    deck.setAttribute('data-surface', s.hasAttribute('data-invert') ? 'dark' : 'light');
+    chipT.textContent = s.getAttribute('data-act') || '';
+    dotsBox.replaceChildren();
+    for (var d = 1; d <= s._max; d++) dotsBox.appendChild(document.createElement('i'));
+  }
+
+  s._rev.forEach(function(n){
+    n.classList.toggle('sh', ALL || (+n.getAttribute('data-r') || 0) <= st.r);
+  });
+
+  [].slice.call(dotsBox.children).forEach(function(d, i){
+    d.className = (i + 1) === st.r ? 'now' : ((i + 1) < st.r ? 'done' : '');
+  });
+  if (location.hash !== '#' + (st.si + 1)) history.replaceState(null, '', '#' + (st.si + 1));
+  syncIdx();
+}
+
+function go(i){ cur = Math.max(0, Math.min(N - 1, i)); render(); }
+function at(si){ for (var i = 0; i < N; i++) if (STEPS[i].si === si) return i; return 0; }
+function nextSlide(dir){
+  var si = STEPS[cur].si + dir;
+  if (si < 0 || si >= slides.length) return;   /* never rewind the current slide */
+  go(at(si));
+}
+/* Deep links by name. `data-key` on a slide survives an insert; its number does not, which is why
+   a speaker note must never name a slide by number. #7 and #cost both work; the hash stays
+   numeric so nothing that already reads it has to change. */
+var KEY = {};
+slides.forEach(function(s, i){ var k = s.getAttribute('data-key'); if (k) KEY[k] = i; });
+/* Returns the slide index it landed on, or -1 when no slide carries that key. */
+function jump(key, step){
+  if (KEY[key] === undefined) return -1;
+  go(at(KEY[key]) + (step || 0));
+  return KEY[key];
+}
+function fromHash(){
+  var h = decodeURIComponent((location.hash || '').slice(1));
+  if (/^\d+$/.test(h)) return go(at(Math.max(0, Math.min(slides.length - 1, +h - 1))));
+  if (h && jump(h, 0) >= 0) return;
+  go(0);
+}
+
+var idxSel = 0;
+function syncIdx(){
+  [].slice.call(idxList.querySelectorAll('button')).forEach(function(b, i){
+    b.classList.toggle('cur', i === STEPS[cur].si);
+  });
+}
+function markIdx(){
+  [].slice.call(idxList.querySelectorAll('button')).forEach(function(b, i){
+    b.classList.toggle('cur', i === idxSel);
+  });
+}
+function toggleIdx(on){
+  idx.hidden = (on === undefined) ? !idx.hidden : !on;
+  if (!idx.hidden){ idxSel = STEPS[cur].si; markIdx(); }
+}
+
+function fit(){
+  var st = document.getElementById('stage'), cs = getComputedStyle(deck);
+  var dw = parseFloat(cs.getPropertyValue('--design-w')) || 1920,
+      dh = parseFloat(cs.getPropertyValue('--design-h')) || 1080;
+  deck.style.setProperty('--k', Math.min(st.clientWidth / dw, st.clientHeight / dh));
+}
+/* F toggles browser fullscreen, Escape leaves it again. The stage refits on the change event, so
+   the deck fills whatever size it lands at. This is the one key a presenter in a meeting room
+   actually needs, and a deck that has to be driven from the browser chrome loses the room. */
+function toggleFull(){
+  var d = document, el = d.documentElement, p;
+  if (d.fullscreenElement || d.webkitFullscreenElement)
+    p = (d.exitFullscreen || d.webkitExitFullscreen || function(){}).call(d);
+  else
+    p = (el.requestFullscreen || el.webkitRequestFullscreen || function(){}).call(el);
+  if (p && p.catch) p.catch(function(){});
+}
+
+window.addEventListener('resize', fit);
+document.addEventListener('fullscreenchange', fit);
+document.addEventListener('webkitfullscreenchange', fit);
+window.addEventListener('hashchange', fromHash);
+
+document.addEventListener('keydown', function(ev){
+  if (ev.metaKey || ev.ctrlKey || ev.altKey) return;
+  var t = ev.target, tn = t && t.tagName;
+  if (tn === 'INPUT' || tn === 'TEXTAREA' || (t && t.isContentEditable)) return;
+  var k = ev.key;
+  if (!idx.hidden){
+    if (k === 'ArrowDown' || k === 'ArrowRight'){ idxSel = Math.min(slides.length - 1, idxSel + 1); markIdx(); ev.preventDefault(); }
+    else if (k === 'ArrowUp' || k === 'ArrowLeft'){ idxSel = Math.max(0, idxSel - 1); markIdx(); ev.preventDefault(); }
+    else if (k === 'Enter'){ go(at(idxSel)); toggleIdx(false); ev.preventDefault(); }
+    else if (k === 'Escape' || k === 'o' || k === 'O'){ toggleIdx(false); ev.preventDefault(); }
+    return;
+  }
+  if (k === 'ArrowRight' || k === 'PageDown' || k === ' ' || k === 'Spacebar'){ go(cur + 1); ev.preventDefault(); }
+  else if (k === 'ArrowLeft' || k === 'PageUp'){ go(cur - 1); ev.preventDefault(); }
+  else if (k === 'ArrowDown'){ nextSlide(1); ev.preventDefault(); }
+  else if (k === 'ArrowUp'){ nextSlide(-1); ev.preventDefault(); }
+  else if (k === 'Home'){ go(0); ev.preventDefault(); }
+  else if (k === 'End'){ go(N - 1); ev.preventDefault(); }
+  else if (k === 'o' || k === 'O' || k === 'Escape'){ toggleIdx(); ev.preventDefault(); }
+  else if (k === 'n' || k === 'N'){ document.body.classList.toggle('notes-on'); }
+  else if (k === 'f' || k === 'F'){ toggleFull(); }
+  else if (k === 'p' || k === 'P'){ window.print(); }
+  else if (k === 'd' || k === 'D'){
+    var r = document.documentElement;
+    r.setAttribute('data-theme', r.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+  }
+});
+
+document.addEventListener('click', function(ev){
+  if (!idx.hidden || (ev.target.closest && ev.target.closest('button,a,input,video'))) return;
+  var w = window.innerWidth;
+  if (ev.clientX > w * 2 / 3) go(cur + 1);
+  else if (ev.clientX < w / 3) go(cur - 1);
+});
+
+/* Print: one page per slide, every reveal open (contract §6). page.pdf() does
+   not fire beforeprint, so the exporter dispatches the event itself and waits
+   for the .print-page count to equal the slide count. */
+window.addEventListener('beforeprint', function(){
+  deck.removeAttribute('data-mode');
+  slides.forEach(function(s){
+    s.classList.add('print-page', 'on');
+    s._rev.forEach(function(n){ n.classList.add('sh'); });
+  });
+});
+window.addEventListener('afterprint', function(){
+  slides.forEach(function(s){ s.classList.remove('print-page'); });
+  if (!ALL) deck.setAttribute('data-mode', 'step');
+  curSlide = -1; render();
+});
+
+fit();
+if (/(^|[?&])dark(&|=|$)/.test(location.search)) document.documentElement.setAttribute('data-theme','dark');
+if (/(^|[?&])notes(&|=|$)/.test(location.search)) document.body.classList.add('notes-on');
+fromHash();
+
+/* Contract §3. The exporter and the screenshot loop drive the deck through
+   this and nothing else — never by synthesising key events. */
+window.__deck = { steps:N, slides:slides.length, go:go, at:at, jump:jump };
+})();
+</script>
+</body>
+</html>

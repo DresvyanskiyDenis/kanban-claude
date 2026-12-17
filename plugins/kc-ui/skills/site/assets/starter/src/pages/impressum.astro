@@ -1,0 +1,101 @@
+---
+import '@fontsource-variable/inter';
+import Layout from '../layouts/Layout.astro';
+import Header from '../components/sections/Header.astro';
+import Footer from '../components/sections/Footer.astro';
+---
+
+<Layout title="Impressum" description="Rechtliche Informationen und Angaben gemäß §5 TMG">
+  <Header />
+  <main class="py-16 md:py-24 bg-[var(--color-paper)]">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+      <h1 class="text-[var(--text-3xl)] md:text-[var(--text-display)] font-bold text-[var(--color-ink)] mb-8">
+        Impressum
+      </h1>
+
+      <div class="prose prose-lg max-w-none space-y-8">
+        <section>
+          <h2 class="text-[var(--text-xl)] font-semibold text-[var(--color-ink)] mb-4">
+            Angaben gemäß § 5 TMG
+          </h2>
+          <p class="text-[var(--color-ink-muted)]">
+            [COMPANY]<br />
+            [OWNER]<br />
+            [ADDRESS]<br />
+            [POSTAL_CODE] [CITY]
+          </p>
+        </section>
+
+        <section>
+          <h2 class="text-[var(--text-xl)] font-semibold text-[var(--color-ink)] mb-4">
+            Kontakt
+          </h2>
+          <p class="text-[var(--color-ink-muted)]">
+            Telefon: [PHONE]<br />
+            E-Mail: [EMAIL]
+          </p>
+        </section>
+
+        <section>
+          <h2 class="text-[var(--text-xl)] font-semibold text-[var(--color-ink)] mb-4">
+            Umsatzsteuer-ID
+          </h2>
+          <p class="text-[var(--color-ink-muted)]">
+            Umsatzsteuer-Identifikationsnummer gemäß § 27 a Umsatzsteuergesetz:<br />
+            [VAT_ID]
+          </p>
+        </section>
+
+        <section>
+          <h2 class="text-[var(--text-xl)] font-semibold text-[var(--color-ink)] mb-4">
+            Berufsbezeichnung und berufsrechtliche Regelungen
+          </h2>
+          <p class="text-[var(--color-ink-muted)]">
+            [PROFESSION]<br />
+            Zuständige Kammer: [CHAMBER]<br />
+            Verliehen in: [COUNTRY]
+          </p>
+        </section>
+
+        <section>
+          <h2 class="text-[var(--text-xl)] font-semibold text-[var(--color-ink)] mb-4">
+            Verantwortlich für den Inhalt nach § 55 Abs. 2 RStV
+          </h2>
+          <p class="text-[var(--color-ink-muted)]">
+            [RESPONSIBLE_PERSON]<br />
+            [ADDRESS]<br />
+            [POSTAL_CODE] [CITY]
+          </p>
+        </section>
+
+        <section>
+          <h2 class="text-[var(--text-xl)] font-semibold text-[var(--color-ink)] mb-4">
+            Haftungsausschluss
+          </h2>
+
+          <h3 class="text-[var(--text-lg)] font-semibold text-[var(--color-ink)] mt-6 mb-3">
+            Haftung für Inhalte
+          </h3>
+          <p class="text-[var(--color-ink-muted)]">
+            Als Diensteanbieter sind wir gemäß § 7 Abs.1 TMG für eigene Inhalte auf diesen Seiten nach den allgemeinen Gesetzen verantwortlich. Nach §§ 8 bis 10 TMG sind wir als Diensteanbieter jedoch nicht verpflichtet, übermittelte oder gespeicherte fremde Informationen zu überwachen oder nach Umständen zu forschen, die auf eine rechtswidrige Tätigkeit hinweisen.
+          </p>
+
+          <h3 class="text-[var(--text-lg)] font-semibold text-[var(--color-ink)] mt-6 mb-3">
+            Haftung für Links
+          </h3>
+          <p class="text-[var(--color-ink-muted)]">
+            Unser Angebot enthält Links zu externen Websites Dritter, auf deren Inhalte wir keinen Einfluss haben. Deshalb können wir für diese fremden Inhalte auch keine Gewähr übernehmen. Für die Inhalte der verlinkten Seiten ist stets der jeweilige Anbieter oder Betreiber der Seiten verantwortlich.
+          </p>
+
+          <h3 class="text-[var(--text-lg)] font-semibold text-[var(--color-ink)] mt-6 mb-3">
+            Urheberrecht
+          </h3>
+          <p class="text-[var(--color-ink-muted)]">
+            Die durch die Seitenbetreiber erstellten Inhalte und Werke auf diesen Seiten unterliegen dem deutschen Urheberrecht. Die Vervielfältigung, Bearbeitung, Verbreitung und jede Art der Verwertung außerhalb der Grenzen des Urheberrechtes bedürfen der schriftlichen Zustimmung des jeweiligen Autors bzw. Erstellers.
+          </p>
+        </section>
+      </div>
+    </div>
+  </main>
+  <Footer />
+</Layout>

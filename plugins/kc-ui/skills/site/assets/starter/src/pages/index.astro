@@ -1,0 +1,40 @@
+---
+import '@fontsource-variable/inter';
+import Layout from '../layouts/Layout.astro';
+import Header from '../components/sections/Header.astro';
+import Hero from '../components/sections/Hero.astro';
+import Services from '../components/sections/Services.astro';
+import Pricing from '../components/sections/Pricing.astro';
+import Gallery from '../components/sections/Gallery.astro';
+import Testimonials from '../components/sections/Testimonials.astro';
+import About from '../components/sections/About.astro';
+import BookingCTA from '../components/sections/BookingCTA.astro';
+import Contact from '../components/sections/Contact.astro';
+import Footer from '../components/sections/Footer.astro';
+---
+
+<Layout title="Ihr lokaler Service" description="Professioneller Service in Ihrer Nähe">
+  <Header />
+  <main>
+    <Hero />
+    <Services />
+    <Pricing />
+    <Gallery />
+    <Testimonials />
+    <About />
+    <BookingCTA />
+    <Contact />
+  </main>
+  <Footer />
+</Layout>
+
+<script>
+  import { initAnimations } from '../lib/animations';
+
+  // Initialize animations after DOM is ready
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initAnimations);
+  } else {
+    initAnimations();
+  }
+</script>

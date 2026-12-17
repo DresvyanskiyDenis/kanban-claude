@@ -1,0 +1,12 @@
+{
+  "name": "kc-code",
+  "version": "0.1.0.dev1",
+  "description": "The smith role of kanban-claude: the code builder that takes a card to a reviewed pull request, and the simplify-code-card skill.",
+  "author": {
+    "name": "DresvyanskiyDenis",
+    "url": "https://github.com/DresvyanskiyDenis"
+  },
+  "homepage": "https://github.com/DresvyanskiyDenis/kanban-claude",
+  "repository": "https://github.com/DresvyanskiyDenis/kanban-claude",
+  "license": "MIT"
+}

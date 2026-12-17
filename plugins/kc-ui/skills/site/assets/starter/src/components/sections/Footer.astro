@@ -1,0 +1,80 @@
+---
+interface Props {
+  companyName?: string;
+  socialLinks?: { name: string; href: string; icon?: string }[];
+}
+
+const {
+  companyName = 'Ihr Unternehmen',
+  socialLinks = [
+    { name: 'Facebook', href: '#', icon: 'facebook' },
+    { name: 'Instagram', href: '#', icon: 'instagram' },
+  ],
+} = Astro.props;
+
+const currentYear = new Date().getFullYear();
+---
+
+<footer class="bg-[var(--color-ink)] text-white py-12">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="grid md:grid-cols-3 gap-8 mb-8">
+      <!-- Company Info -->
+      <div>
+        <h3 class="text-[var(--text-lg)] font-semibold mb-4">{companyName}</h3>
+        <p class="text-gray-300 text-sm">
+          Ihr Partner für professionelle Dienstleistungen
+        </p>
+      </div>
+
+      <!-- Quick Links -->
+      <div>
+        <h3 class="text-[var(--text-lg)] font-semibold mb-4">Schnelllinks</h3>
+        <ul class="space-y-2 text-sm">
+          <li>
+            <a href="#leistungen" class="text-gray-300 hover:text-white transition-colors">Leistungen</a>
+          </li>
+          <li>
+            <a href="#preise" class="text-gray-300 hover:text-white transition-colors">Preise</a>
+          </li>
+          <li>
+            <a href="#uber-uns" class="text-gray-300 hover:text-white transition-colors">Über uns</a>
+          </li>
+          <li>
+            <a href="#kontakt" class="text-gray-300 hover:text-white transition-colors">Kontakt</a>
+          </li>
+        </ul>
+      </div>
+
+      <!-- Legal & Social -->
+      <div>
+        <h3 class="text-[var(--text-lg)] font-semibold mb-4">Rechtliches</h3>
+        <ul class="space-y-2 text-sm mb-4">
+          <li>
+            <a href="/impressum" class="text-gray-300 hover:text-white transition-colors">Impressum</a>
+          </li>
+          <li>
+            <a href="/datenschutz" class="text-gray-300 hover:text-white transition-colors">Datenschutz</a>
+          </li>
+        </ul>
+
+        {socialLinks && socialLinks.length > 0 && (
+          <div class="flex gap-4 mt-4">
+            {socialLinks.map((link) => (
+              <a
+                href={link.href}
+                aria-label={link.name}
+                class="text-gray-300 hover:text-white transition-colors"
+              >
+                {link.name}
+              </a>
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+
+    <div class="border-t border-gray-700 pt-8 text-center text-sm text-gray-400">
+      <p>&copy; {currentYear} {companyName}. Alle Rechte vorbehalten.</p>
+    </div>
+  </div>
+</footer>

@@ -1,0 +1,14 @@
+{
+  "name": "deck-export",
+  "private": true,
+  "description": "Exporter of kc-deck's presentation skill: contract gate, PDF and editable PPTX",
+  "type": "module",
+  "scripts": {
+    "setup": "playwright install --only-shell chromium",
+    "test": "tests/run.sh"
+  },
+  "dependencies": {
+    "dom-to-pptx": "2.1.2",
+    "playwright": "1.65.1"
+  }
+}

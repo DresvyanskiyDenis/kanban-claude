@@ -1,0 +1,54 @@
+---
+import '../styles/global.css';
+
+interface Props {
+  title?: string;
+  description?: string;
+  ogImage?: string;
+}
+
+const {
+  title = 'Ihr lokaler Service',
+  description = 'Professioneller Service in Ihrer Nähe',
+  ogImage = '/og-image.jpg',
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" href="/favicon.ico" />
+    <meta name="generator" content={Astro.generator} />
+
+    <!-- SEO -->
+    <title>{title}</title>
+    <meta name="description" content={description} />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={ogImage} />
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+
+    <!--
+      Fonts are self-hosted via @fontsource* and imported in the page frontmatter.
+      Do NOT add a preconnect/stylesheet to a third-party font CDN here: it is an
+      external request on every page, which breaks a strict `font-src 'self'` CSP
+      and is a GDPR problem on EU-facing sites (visitor IP leaves to the CDN
+      before any consent).
+    -->
+    <slot name="fonts" />
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>

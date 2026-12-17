@@ -1,0 +1,67 @@
+{
+  "outputDir": "./public/generated",
+  "assets": [
+    {
+      "id": "hero-main",
+      "prompt": "luxury spa interior with soft golden lighting, modern minimalist design, marble surfaces, plants, serene atmosphere",
+      "type": "hero",
+      "size": "1920x1080",
+      "provider": "fal"
+    },
+    {
+      "id": "hero-services",
+      "prompt": "beauty salon treatment room, professional equipment, clean aesthetic, natural light",
+      "type": "hero",
+      "size": "1920x1080",
+      "provider": "fal"
+    },
+    {
+      "id": "product-cream-luxury",
+      "prompt": "luxury beauty cream jar on white marble surface, studio lighting, elegant composition",
+      "type": "content",
+      "size": "800x800"
+    },
+    {
+      "id": "product-serum",
+      "prompt": "premium serum bottle with dropper, glass and gold details, professional product photography",
+      "type": "content",
+      "size": "800x800"
+    },
+    {
+      "id": "service-facial",
+      "prompt": "professional facial treatment in progress, peaceful spa environment, soft lighting",
+      "type": "content",
+      "size": "1200x800"
+    },
+    {
+      "id": "service-massage",
+      "prompt": "relaxing massage therapy session, spa setting, calming atmosphere",
+      "type": "content",
+      "size": "1200x800"
+    },
+    {
+      "id": "background-texture-marble",
+      "prompt": "soft white marble texture, subtle veining, elegant and minimal",
+      "type": "background",
+      "size": "1600x900"
+    },
+    {
+      "id": "background-fabric",
+      "prompt": "soft beige linen fabric texture, natural lighting, clean and minimal",
+      "type": "background",
+      "size": "1600x900"
+    },
+    {
+      "id": "icon-spa-flower",
+      "prompt": "minimalist lotus flower icon, simple line art, elegant design",
+      "type": "icon",
+      "size": "512x512"
+    },
+    {
+      "id": "icon-beauty-leaf",
+      "prompt": "stylized leaf icon, clean modern design, natural beauty theme",
+      "type": "icon",
+      "size": "512x512"
+    }
+  ]
+}

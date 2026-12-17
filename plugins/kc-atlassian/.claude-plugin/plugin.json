@@ -1,0 +1,12 @@
+{
+  "name": "kc-atlassian",
+  "version": "0.1.0.dev1",
+  "description": "The atlassian role of kanban-claude: one Jira or Confluence write that a card spells out.",
+  "author": {
+    "name": "DresvyanskiyDenis",
+    "url": "https://github.com/DresvyanskiyDenis"
+  },
+  "homepage": "https://github.com/DresvyanskiyDenis/kanban-claude",
+  "repository": "https://github.com/DresvyanskiyDenis/kanban-claude",
+  "license": "MIT"
+}

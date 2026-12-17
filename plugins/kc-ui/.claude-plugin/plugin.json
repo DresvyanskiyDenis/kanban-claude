@@ -1,0 +1,15 @@
+{
+  "name": "kc-ui",
+  "version": "0.1.0.dev2",
+  "description": "The designer role of kanban-claude: UI and UX cards checked in a real browser, with its UI skills, guidelines and site pipeline references.",
+  "author": {
+    "name": "DresvyanskiyDenis",
+    "url": "https://github.com/DresvyanskiyDenis"
+  },
+  "homepage": "https://github.com/DresvyanskiyDenis/kanban-claude",
+  "repository": "https://github.com/DresvyanskiyDenis/kanban-claude",
+  "license": "MIT",
+  "dependencies": [
+    "frontend-design@claude-plugins-official"
+  ]
+}

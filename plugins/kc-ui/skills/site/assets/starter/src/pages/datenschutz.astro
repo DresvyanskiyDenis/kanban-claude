@@ -1,0 +1,139 @@
+---
+import '@fontsource-variable/inter';
+import Layout from '../layouts/Layout.astro';
+import Header from '../components/sections/Header.astro';
+import Footer from '../components/sections/Footer.astro';
+---
+
+<Layout title="Datenschutzerklärung" description="Informationen zum Datenschutz gemäß DSGVO">
+  <Header />
+  <main class="py-16 md:py-24 bg-[var(--color-paper)]">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+      <h1 class="text-[var(--text-3xl)] md:text-[var(--text-display)] font-bold text-[var(--color-ink)] mb-8">
+        Datenschutzerklärung
+      </h1>
+
+      <div class="prose prose-lg max-w-none space-y-8">
+        <section>
+          <h2 class="text-[var(--text-xl)] font-semibold text-[var(--color-ink)] mb-4">
+            1. Datenschutz auf einen Blick
+          </h2>
+
+          <h3 class="text-[var(--text-lg)] font-semibold text-[var(--color-ink)] mt-6 mb-3">
+            Allgemeine Hinweise
+          </h3>
+          <p class="text-[var(--color-ink-muted)]">
+            Die folgenden Hinweise geben einen einfachen Überblick darüber, was mit Ihren personenbezogenen Daten passiert, wenn Sie diese Website besuchen. Personenbezogene Daten sind alle Daten, mit denen Sie persönlich identifiziert werden können.
+          </p>
+
+          <h3 class="text-[var(--text-lg)] font-semibold text-[var(--color-ink)] mt-6 mb-3">
+            Datenerfassung auf dieser Website
+          </h3>
+          <p class="text-[var(--color-ink-muted)]">
+            <strong>Wer ist verantwortlich für die Datenerfassung auf dieser Website?</strong><br />
+            Die Datenverarbeitung auf dieser Website erfolgt durch den Websitebetreiber. Dessen Kontaktdaten können Sie dem Abschnitt „Hinweis zur Verantwortlichen Stelle" in dieser Datenschutzerklärung entnehmen.
+          </p>
+        </section>
+
+        <section>
+          <h2 class="text-[var(--text-xl)] font-semibold text-[var(--color-ink)] mb-4">
+            2. Hosting
+          </h2>
+          <p class="text-[var(--color-ink-muted)]">
+            Wir hosten die Inhalte unserer Website bei folgendem Anbieter:<br />
+            [HOSTING_PROVIDER]<br />
+            [HOSTING_ADDRESS]
+          </p>
+        </section>
+
+        <section>
+          <h2 class="text-[var(--text-xl)] font-semibold text-[var(--color-ink)] mb-4">
+            3. Allgemeine Hinweise und Pflichtinformationen
+          </h2>
+
+          <h3 class="text-[var(--text-lg)] font-semibold text-[var(--color-ink)] mt-6 mb-3">
+            Datenschutz
+          </h3>
+          <p class="text-[var(--color-ink-muted)]">
+            Die Betreiber dieser Seiten nehmen den Schutz Ihrer persönlichen Daten sehr ernst. Wir behandeln Ihre personenbezogenen Daten vertraulich und entsprechend den gesetzlichen Datenschutzvorschriften sowie dieser Datenschutzerklärung.
+          </p>
+
+          <h3 class="text-[var(--text-lg)] font-semibold text-[var(--color-ink)] mt-6 mb-3">
+            Hinweis zur verantwortlichen Stelle
+          </h3>
+          <p class="text-[var(--color-ink-muted)]">
+            Die verantwortliche Stelle für die Datenverarbeitung auf dieser Website ist:<br /><br />
+            [COMPANY]<br />
+            [OWNER]<br />
+            [ADDRESS]<br />
+            [POSTAL_CODE] [CITY]<br /><br />
+            Telefon: [PHONE]<br />
+            E-Mail: [EMAIL]
+          </p>
+
+          <h3 class="text-[var(--text-lg)] font-semibold text-[var(--color-ink)] mt-6 mb-3">
+            Speicherdauer
+          </h3>
+          <p class="text-[var(--color-ink-muted)]">
+            Soweit innerhalb dieser Datenschutzerklärung keine speziellere Speicherdauer genannt wurde, verbleiben Ihre personenbezogenen Daten bei uns, bis der Zweck für die Datenverarbeitung entfällt.
+          </p>
+        </section>
+
+        <section>
+          <h2 class="text-[var(--text-xl)] font-semibold text-[var(--color-ink)] mb-4">
+            4. Datenerfassung auf dieser Website
+          </h2>
+
+          <h3 class="text-[var(--text-lg)] font-semibold text-[var(--color-ink)] mt-6 mb-3">
+            Server-Log-Dateien
+          </h3>
+          <p class="text-[var(--color-ink-muted)]">
+            Der Provider der Seiten erhebt und speichert automatisch Informationen in so genannten Server-Log-Dateien, die Ihr Browser automatisch an uns übermittelt. Dies sind:
+          </p>
+          <ul class="list-disc pl-6 text-[var(--color-ink-muted)] space-y-1">
+            <li>Browsertyp und Browserversion</li>
+            <li>verwendetes Betriebssystem</li>
+            <li>Referrer URL</li>
+            <li>Hostname des zugreifenden Rechners</li>
+            <li>Uhrzeit der Serveranfrage</li>
+            <li>IP-Adresse</li>
+          </ul>
+
+          <h3 class="text-[var(--text-lg)] font-semibold text-[var(--color-ink)] mt-6 mb-3">
+            Kontaktformular
+          </h3>
+          <p class="text-[var(--color-ink-muted)]">
+            Wenn Sie uns per Kontaktformular Anfragen zukommen lassen, werden Ihre Angaben aus dem Anfrageformular inklusive der von Ihnen dort angegebenen Kontaktdaten zwecks Bearbeitung der Anfrage und für den Fall von Anschlussfragen bei uns gespeichert.
+          </p>
+        </section>
+
+        <section>
+          <h2 class="text-[var(--text-xl)] font-semibold text-[var(--color-ink)] mb-4">
+            5. Ihre Rechte
+          </h2>
+          <p class="text-[var(--color-ink-muted)]">
+            Sie haben jederzeit das Recht:
+          </p>
+          <ul class="list-disc pl-6 text-[var(--color-ink-muted)] space-y-1">
+            <li>Auskunft über Ihre bei uns gespeicherten personenbezogenen Daten zu erhalten</li>
+            <li>Berichtigung unrichtiger personenbezogener Daten zu verlangen</li>
+            <li>Löschung Ihrer bei uns gespeicherten personenbezogenen Daten zu verlangen</li>
+            <li>Einschränkung der Datenverarbeitung zu verlangen</li>
+            <li>Widerspruch gegen die Verarbeitung Ihrer Daten einzulegen</li>
+            <li>Datenübertragbarkeit zu verlangen</li>
+          </ul>
+        </section>
+
+        <section>
+          <h2 class="text-[var(--text-xl)] font-semibold text-[var(--color-ink)] mb-4">
+            6. Cookies
+          </h2>
+          <p class="text-[var(--color-ink-muted)]">
+            Diese Website verwendet keine Cookies. Sollten in Zukunft Cookies eingesetzt werden, werden Sie hierüber in einer aktualisierten Datenschutzerklärung informiert.
+          </p>
+        </section>
+      </div>
+    </div>
+  </main>
+  <Footer />
+</Layout>

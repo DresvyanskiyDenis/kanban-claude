@@ -1,0 +1,78 @@
+---
+interface Props {
+  headline?: string;
+  subheadline?: string;
+  address?: string;
+  phone?: string;
+  email?: string;
+  hours?: string[];
+}
+
+const {
+  headline = 'Kontakt',
+  subheadline = 'Wir freuen uns auf Ihre Nachricht',
+  address = 'Musterstraße 123\n12345 Musterstadt',
+  phone = '+49 123 456789',
+  email = 'kontakt@beispiel.de',
+  hours = [
+    'Mo-Fr: 9:00 - 18:00',
+    'Sa: 10:00 - 14:00',
+    'So: Geschlossen',
+  ],
+} = Astro.props;
+---
+
+<section id="kontakt" class="py-16 md:py-24 bg-[var(--color-paper-2)]">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="text-center mb-12">
+      <h2 class="text-[var(--text-2xl)] md:text-[var(--text-3xl)] font-bold text-[var(--color-ink)] mb-4">
+        {headline}
+      </h2>
+      <p class="text-[var(--text-md)] text-[var(--color-ink-muted)] max-w-2xl mx-auto">
+        {subheadline}
+      </p>
+    </div>
+
+    <div class="grid md:grid-cols-2 gap-12">
+      <!-- Contact Information -->
+      <div class="space-y-6">
+        <div>
+          <h3 class="text-[var(--text-lg)] font-semibold text-[var(--color-ink)] mb-2">Adresse</h3>
+          <p class="text-[var(--color-ink-muted)] whitespace-pre-line">{address}</p>
+        </div>
+
+        <div>
+          <h3 class="text-[var(--text-lg)] font-semibold text-[var(--color-ink)] mb-2">Kontakt</h3>
+          <p class="text-[var(--color-ink-muted)]">
+            Tel: <a href={`tel:${phone.replace(/\s/g, '')}`} class="hover:text-[var(--color-accent)] transition-colors">{phone}</a>
+          </p>
+          <p class="text-[var(--color-ink-muted)]">
+            E-Mail: <a href={`mailto:${email}`} class="hover:text-[var(--color-accent)] transition-colors">{email}</a>
+          </p>
+        </div>
+
+        <div>
+          <h3 class="text-[var(--text-lg)] font-semibold text-[var(--color-ink)] mb-2">Öffnungszeiten</h3>
+          <ul class="space-y-1">
+            {hours.map((hour) => (
+              <li class="text-[var(--color-ink-muted)]">{hour}</li>
+            ))}
+          </ul>
+        </div>
+      </div>
+
+      <!-- Map Placeholder -->
+      <div class="relative aspect-square md:aspect-auto md:min-h-[400px] rounded-[var(--radius-lg)] overflow-hidden bg-[var(--color-paper)] border border-[var(--color-border)]">
+        <div class="absolute inset-0 flex items-center justify-center text-[var(--color-ink-muted)]">
+          <div class="text-center p-8">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-16 h-16 mx-auto mb-4 opacity-50">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z" />
+            </svg>
+            <p class="text-sm">Kartenintegration wird in DESIGN.md konfiguriert</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

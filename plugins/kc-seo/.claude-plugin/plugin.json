@@ -1,0 +1,12 @@
+{
+  "name": "kc-seo",
+  "version": "0.1.0.dev1",
+  "description": "The seo role of kanban-claude: site audits through claude-seo, Yandex Wordstat keyword demand and Yandex Metrika analytics, ending in a report or a pull request.",
+  "author": {
+    "name": "DresvyanskiyDenis",
+    "url": "https://github.com/DresvyanskiyDenis"
+  },
+  "homepage": "https://github.com/DresvyanskiyDenis/kanban-claude",
+  "repository": "https://github.com/DresvyanskiyDenis/kanban-claude",
+  "license": "MIT"
+}

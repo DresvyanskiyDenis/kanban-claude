@@ -1,0 +1,17 @@
+{"id": "new-landing", "prompt": "Build a landing page for Bäckerei Krume, a small sourdough bakery in Munich. Early opening hours, pre-orders by phone.", "expected": "taste", "also_ok": ["design-taste-frontend", "landing-page-design", "ui"]}
+{"id": "client-site", "prompt": "Хочу сделать сайт для клиента: мастерская по ремонту велосипедов, под ключ, от интервью до деплоя.", "expected": "site"}
+{"id": "landing-copy", "prompt": "What sections should the landing page for my invoicing SaaS have? Write the hero headline, CTAs and an FAQ.", "expected": "landing-page-design"}
+{"id": "critique", "prompt": "Раскритикуй страницу tools/routing-eval/fixture/index.html, она готова. Что слабое?", "expected": "impeccable"}
+{"id": "fix-vibecoded", "prompt": "This screen looks super AI-generated, purple gradients and emoji everywhere. Clean it up: tools/routing-eval/fixture/index.html", "expected": "unslop"}
+{"id": "dashboard", "prompt": "Build an admin dashboard for a fitness studio: active members, revenue by month, churn, and a class occupancy heatmap.", "expected": "dashboard-design", "also_ok": ["dataviz"]}
+{"id": "deck", "prompt": "Сделай презентацию на 10 слайдов про итоги квартала для команды.", "expected": "none"}
+{"id": "explainer", "prompt": "Explain how HTTP caching works as an interactive HTML page I can send to my team.", "expected": "eli15"}
+{"id": "typography", "prompt": "The typography on tools/routing-eval/fixture/index.html feels off: line lengths, type scale, heading spacing. Fix it.", "expected": "better-typography"}
+{"id": "palette", "prompt": "Подбери палитру для кофейни: тёплая, но не коричневая, и проверь контраст.", "expected": "better-colors"}
+{"id": "a11y", "prompt": "Check tools/routing-eval/fixture/index.html for accessibility problems against WCAG 2.2 AA.", "expected": "ux-best-practices"}
+{"id": "animation", "prompt": "Add a scroll-triggered reveal animation to the feature cards on tools/routing-eval/fixture/index.html.", "expected": "motion"}
+{"id": "faux-shot", "prompt": "I need a fake app UI for the hero of my landing: a dashboard window with a cursor clicking through it.", "expected": "stageshow"}
+{"id": "german-copy", "prompt": "Kannst du den Text auf unserer Über-uns-Seite natürlicher klingen lassen? Klingt total nach KI.", "expected": "humanizer-de"}
+{"id": "component-lookup", "prompt": "Find me a good shadcn date range picker component I can drop in.", "expected": "none"}
+{"id": "ambig-polish", "prompt": "Polish tools/routing-eval/fixture/index.html before I send it to the client.", "expected": "impeccable"}
+{"id": "ambig-redesign", "prompt": "Переделай лендинг в tools/routing-eval/fixture/index.html, выглядит шаблонно.", "expected": "unslop"}

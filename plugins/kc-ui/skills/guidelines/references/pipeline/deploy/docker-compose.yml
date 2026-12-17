@@ -1,0 +1,22 @@
+version: '3.8'
+
+services:
+  {{SITE_SLUG}}:
+    build: .
+    container_name: {{SITE_SLUG}}
+    restart: unless-stopped
+    ports:
+      - "{{PORT}}:80"
+    # Uncomment for environment variables (e.g., if switching to SSR)
+    # environment:
+    #   - NODE_ENV=production
+    #   - PORT=3000
+    # Uncomment for persistent data (e.g., SQLite, uploads)
+    # volumes:
+    #   - ./data:/app/data
+    networks:
+      - web
+
+networks:
+  web:
+    driver: bridge

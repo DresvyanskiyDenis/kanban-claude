@@ -1,0 +1,1176 @@
+{
+  "smith": {
+    "first": [
+      "-p",
+      "<PROMPT>",
+      "--agent",
+      "kc-code:smith",
+      "--model",
+      "sonnet",
+      "--effort",
+      "xhigh",
+      "--permission-mode",
+      "auto",
+      "--permission-prompts",
+      "none",
+      "--settings",
+      "<SETTINGS>",
+      "--strict-mcp-config",
+      "--mcp-config",
+      "<MCP>",
+      "--output-format",
+      "stream-json",
+      "--verbose",
+      "--no-chrome",
+      "--name",
+      "kanban <TASK> smith",
+      "--tools",
+      "Agent,Bash,Read,Edit,Write,Skill,ToolSearch,LSP,WebFetch,WebSearch,ListMcpResourcesTool,ReadMcpResourceTool,TaskCreate,TaskGet,TaskList,TaskUpdate",
+      "--session-id",
+      "<SID>"
+    ],
+    "resume": [
+      "-p",
+      "<PROMPT>",
+      "--agent",
+      "kc-code:smith",
+      "--model",
+      "sonnet",
+      "--effort",
+      "xhigh",
+      "--permission-mode",
+      "auto",
+      "--permission-prompts",
+      "none",
+      "--settings",
+      "<SETTINGS>",
+      "--strict-mcp-config",
+      "--mcp-config",
+      "<MCP>",
+      "--output-format",
+      "stream-json",
+      "--verbose",
+      "--no-chrome",
+      "--name",
+      "kanban <TASK> smith",
+      "--tools",
+      "Agent,Bash,Read,Edit,Write,Skill,ToolSearch,LSP,WebFetch,WebSearch,ListMcpResourcesTool,ReadMcpResourceTool,TaskCreate,TaskGet,TaskList,TaskUpdate",
+      "--resume",
+      "<SID>",
+      "--system-prompt-snapshot",
+      "off"
+    ],
+    "live": [
+      "--agent",
+      "kc-code:smith",
+      "--model",
+      "sonnet",
+      "--effort",
+      "xhigh",
+      "--permission-mode",
+      "auto",
+      "--settings",
+      "<SETTINGS>",
+      "--strict-mcp-config",
+      "--mcp-config",
+      "<MCP>",
+      "--no-chrome",
+      "--remote-control",
+      "kanban live <TASK> smith",
+      "--tools",
+      "Agent,Bash,Read,Edit,Write,Skill,ToolSearch,LSP,WebFetch,WebSearch,ListMcpResourcesTool,ReadMcpResourceTool,TaskCreate,TaskGet,TaskList,TaskUpdate,SendUserFile",
+      "--resume",
+      "<SID>",
+      "--system-prompt-snapshot",
+      "off",
+      "--",
+      "<PROMPT>"
+    ],
+    "settings": {
+      "permissions": {
+        "deny": [
+          "Bash(git push --force:*)",
+          "Bash(git push -f:*)",
+          "Bash(gh pr merge:*)",
+          "Bash(kanban grant:*)",
+          "Edit(/<HOME>/kb-home/**)",
+          "Bash(gh issue comment:*)",
+          "Agent(Explore)",
+          "Agent(Plan)",
+          "Agent(general-purpose)",
+          "Agent(statusline-setup)",
+          "Agent(claude)",
+          "Agent(kanban-claude:card-checker)",
+          "Agent(kc-code:smith)"
+        ],
+        "allow": [
+          "Bash(gh pr create:*)",
+          "Bash(gh pr edit:*)",
+          "Bash(gh pr comment:*)"
+        ]
+      },
+      "enabledPlugins": {
+        "kanban-claude@claude-kanban-plugin": true,
+        "claude-seo@agricidaniel-claude-seo": false,
+        "extra@elsewhere": false,
+        "frontend-design@claude-plugins-official": false,
+        "kc-atlassian@claude-kanban-plugin": false,
+        "kc-code@claude-kanban-plugin": true,
+        "kc-deck@claude-kanban-plugin": false,
+        "kc-marketing@claude-kanban-plugin": false,
+        "kc-research@claude-kanban-plugin": false,
+        "kc-review@claude-kanban-plugin": false,
+        "kc-seo@claude-kanban-plugin": false,
+        "kc-ui@claude-kanban-plugin": false,
+        "last30days@last30days-skill": false,
+        "ponytail@ponytail": true,
+        "cc-plugin-you-should-know@builtin": false
+      },
+      "hooks": {
+        "PreToolUse": [
+          {
+            "matcher": "Agent|Task",
+            "hooks": [
+              {
+                "type": "command",
+                "command": "<PY> -I -c 'import json, sys\nshown = \"\"\ntry:\n    names = json.loads(sys.argv[1])\n    if not isinstance(names, list) or not all(isinstance(n, str) for n in names):\n        raise ValueError(names)\n    shown = \", \".join(names)\n    e = json.load(sys.stdin)\n    a = e[\"tool_input\"][\"subagent_type\"]\n    ok = isinstance(a, str) and \"agent_id\" not in e and any(\n        a == n or (n.endswith(\":*\") and a.startswith(n[:-1]) and len(a) > len(n) - 1) for n in names\n    )\nexcept Exception:\n    ok = False\nif not ok:\n    print(\"kanban: only the role spawns, and only \" + (shown or \"no subagent\"), file=sys.stderr)\n    sys.exit(2)\n' '[\"kanban-claude:card-helper\"]'"
+              }
+            ]
+          }
+        ]
+      },
+      "disableClaudeAiConnectors": true,
+      "skillOverrides": {
+        "council": "off"
+      }
+    }
+  },
+  "designer": {
+    "first": [
+      "-p",
+      "<PROMPT>",
+      "--agent",
+      "kc-ui:designer",
+      "--model",
+      "sonnet",
+      "--effort",
+      "xhigh",
+      "--permission-mode",
+      "auto",
+      "--permission-prompts",
+      "none",
+      "--settings",
+      "<SETTINGS>",
+      "--strict-mcp-config",
+      "--mcp-config",
+      "<MCP>",
+      "--output-format",
+      "stream-json",
+      "--verbose",
+      "--no-chrome",
+      "--name",
+      "kanban <TASK> designer",
+      "--tools",
+      "Agent,Bash,Read,Edit,Write,Skill,ToolSearch,LSP,WebFetch,WebSearch,ListMcpResourcesTool,ReadMcpResourceTool,TaskCreate,TaskGet,TaskList,TaskUpdate",
+      "--session-id",
+      "<SID>"
+    ],
+    "resume": [
+      "-p",
+      "<PROMPT>",
+      "--agent",
+      "kc-ui:designer",
+      "--model",
+      "sonnet",
+      "--effort",
+      "xhigh",
+      "--permission-mode",
+      "auto",
+      "--permission-prompts",
+      "none",
+      "--settings",
+      "<SETTINGS>",
+      "--strict-mcp-config",
+      "--mcp-config",
+      "<MCP>",
+      "--output-format",
+      "stream-json",
+      "--verbose",
+      "--no-chrome",
+      "--name",
+      "kanban <TASK> designer",
+      "--tools",
+      "Agent,Bash,Read,Edit,Write,Skill,ToolSearch,LSP,WebFetch,WebSearch,ListMcpResourcesTool,ReadMcpResourceTool,TaskCreate,TaskGet,TaskList,TaskUpdate",
+      "--resume",
+      "<SID>",
+      "--system-prompt-snapshot",
+      "off"
+    ],
+    "live": [
+      "--agent",
+      "kc-ui:designer",
+      "--model",
+      "sonnet",
+      "--effort",
+      "xhigh",
+      "--permission-mode",
+      "auto",
+      "--settings",
+      "<SETTINGS>",
+      "--strict-mcp-config",
+      "--mcp-config",
+      "<MCP>",
+      "--no-chrome",
+      "--remote-control",
+      "kanban live <TASK> designer",
+      "--tools",
+      "Agent,Bash,Read,Edit,Write,Skill,ToolSearch,LSP,WebFetch,WebSearch,ListMcpResourcesTool,ReadMcpResourceTool,TaskCreate,TaskGet,TaskList,TaskUpdate,SendUserFile",
+      "--resume",
+      "<SID>",
+      "--system-prompt-snapshot",
+      "off",
+      "--",
+      "<PROMPT>"
+    ],
+    "settings": {
+      "permissions": {
+        "deny": [
+          "Bash(git push --force:*)",
+          "Bash(git push -f:*)",
+          "Bash(gh pr merge:*)",
+          "Bash(kanban grant:*)",
+          "Edit(/<HOME>/kb-home/**)",
+          "Bash(gh issue comment:*)",
+          "Agent(Explore)",
+          "Agent(Plan)",
+          "Agent(general-purpose)",
+          "Agent(statusline-setup)",
+          "Agent(claude)",
+          "Agent(kanban-claude:card-checker)",
+          "Agent(kc-ui:designer)"
+        ],
+        "allow": [
+          "Bash(gh pr create:*)",
+          "Bash(gh pr edit:*)",
+          "Bash(gh pr comment:*)"
+        ]
+      },
+      "enabledPlugins": {
+        "kanban-claude@claude-kanban-plugin": true,
+        "claude-seo@agricidaniel-claude-seo": false,
+        "extra@elsewhere": false,
+        "frontend-design@claude-plugins-official": true,
+        "kc-atlassian@claude-kanban-plugin": false,
+        "kc-code@claude-kanban-plugin": false,
+        "kc-deck@claude-kanban-plugin": false,
+        "kc-marketing@claude-kanban-plugin": false,
+        "kc-research@claude-kanban-plugin": false,
+        "kc-review@claude-kanban-plugin": false,
+        "kc-seo@claude-kanban-plugin": false,
+        "kc-ui@claude-kanban-plugin": true,
+        "last30days@last30days-skill": false,
+        "ponytail@ponytail": true,
+        "cc-plugin-you-should-know@builtin": false
+      },
+      "hooks": {
+        "PreToolUse": [
+          {
+            "matcher": "Agent|Task",
+            "hooks": [
+              {
+                "type": "command",
+                "command": "<PY> -I -c 'import json, sys\nshown = \"\"\ntry:\n    names = json.loads(sys.argv[1])\n    if not isinstance(names, list) or not all(isinstance(n, str) for n in names):\n        raise ValueError(names)\n    shown = \", \".join(names)\n    e = json.load(sys.stdin)\n    a = e[\"tool_input\"][\"subagent_type\"]\n    ok = isinstance(a, str) and \"agent_id\" not in e and any(\n        a == n or (n.endswith(\":*\") and a.startswith(n[:-1]) and len(a) > len(n) - 1) for n in names\n    )\nexcept Exception:\n    ok = False\nif not ok:\n    print(\"kanban: only the role spawns, and only \" + (shown or \"no subagent\"), file=sys.stderr)\n    sys.exit(2)\n' '[\"kanban-claude:card-helper\"]'"
+              }
+            ]
+          }
+        ]
+      },
+      "disableClaudeAiConnectors": true,
+      "skillOverrides": {
+        "council": "off"
+      }
+    }
+  },
+  "scout": {
+    "first": [
+      "-p",
+      "<PROMPT>",
+      "--agent",
+      "kc-research:scout",
+      "--model",
+      "sonnet",
+      "--effort",
+      "high",
+      "--permission-mode",
+      "auto",
+      "--permission-prompts",
+      "none",
+      "--settings",
+      "<SETTINGS>",
+      "--strict-mcp-config",
+      "--mcp-config",
+      "<MCP>",
+      "--output-format",
+      "stream-json",
+      "--verbose",
+      "--no-chrome",
+      "--name",
+      "kanban <TASK> scout",
+      "--tools",
+      "Agent,Bash,Read,Write,Skill,ToolSearch,LSP,WebFetch,WebSearch,ListMcpResourcesTool,ReadMcpResourceTool,TaskCreate,TaskGet,TaskList,TaskUpdate",
+      "--session-id",
+      "<SID>"
+    ],
+    "resume": [
+      "-p",
+      "<PROMPT>",
+      "--agent",
+      "kc-research:scout",
+      "--model",
+      "sonnet",
+      "--effort",
+      "high",
+      "--permission-mode",
+      "auto",
+      "--permission-prompts",
+      "none",
+      "--settings",
+      "<SETTINGS>",
+      "--strict-mcp-config",
+      "--mcp-config",
+      "<MCP>",
+      "--output-format",
+      "stream-json",
+      "--verbose",
+      "--no-chrome",
+      "--name",
+      "kanban <TASK> scout",
+      "--tools",
+      "Agent,Bash,Read,Write,Skill,ToolSearch,LSP,WebFetch,WebSearch,ListMcpResourcesTool,ReadMcpResourceTool,TaskCreate,TaskGet,TaskList,TaskUpdate",
+      "--resume",
+      "<SID>",
+      "--system-prompt-snapshot",
+      "off"
+    ],
+    "live": [
+      "--agent",
+      "kc-research:scout",
+      "--model",
+      "sonnet",
+      "--effort",
+      "high",
+      "--permission-mode",
+      "auto",
+      "--settings",
+      "<SETTINGS>",
+      "--strict-mcp-config",
+      "--mcp-config",
+      "<MCP>",
+      "--no-chrome",
+      "--remote-control",
+      "kanban live <TASK> scout",
+      "--tools",
+      "Agent,Bash,Read,Write,Skill,ToolSearch,LSP,WebFetch,WebSearch,ListMcpResourcesTool,ReadMcpResourceTool,TaskCreate,TaskGet,TaskList,TaskUpdate,SendUserFile",
+      "--resume",
+      "<SID>",
+      "--system-prompt-snapshot",
+      "off",
+      "--",
+      "<PROMPT>"
+    ],
+    "settings": {
+      "permissions": {
+        "deny": [
+          "Bash(git push --force:*)",
+          "Bash(git push -f:*)",
+          "Bash(gh pr merge:*)",
+          "Bash(kanban grant:*)",
+          "Edit(/<HOME>/kb-home/**)",
+          "Bash(gh issue comment:*)",
+          "Edit",
+          "NotebookEdit",
+          "Agent(Explore)",
+          "Agent(Plan)",
+          "Agent(general-purpose)",
+          "Agent(statusline-setup)",
+          "Agent(claude)",
+          "Agent(kanban-claude:card-checker)",
+          "Agent(kc-research:scout)"
+        ],
+        "allow": [
+          "Bash(gh pr create:*)",
+          "Bash(gh pr edit:*)",
+          "Bash(gh pr comment:*)"
+        ]
+      },
+      "enabledPlugins": {
+        "kanban-claude@claude-kanban-plugin": true,
+        "claude-seo@agricidaniel-claude-seo": false,
+        "extra@elsewhere": false,
+        "frontend-design@claude-plugins-official": false,
+        "kc-atlassian@claude-kanban-plugin": false,
+        "kc-code@claude-kanban-plugin": false,
+        "kc-deck@claude-kanban-plugin": false,
+        "kc-marketing@claude-kanban-plugin": false,
+        "kc-research@claude-kanban-plugin": true,
+        "kc-review@claude-kanban-plugin": false,
+        "kc-seo@claude-kanban-plugin": false,
+        "kc-ui@claude-kanban-plugin": false,
+        "last30days@last30days-skill": true,
+        "ponytail@ponytail": true,
+        "cc-plugin-you-should-know@builtin": false
+      },
+      "hooks": {
+        "PreToolUse": [
+          {
+            "matcher": "Agent|Task",
+            "hooks": [
+              {
+                "type": "command",
+                "command": "<PY> -I -c 'import json, sys\nshown = \"\"\ntry:\n    names = json.loads(sys.argv[1])\n    if not isinstance(names, list) or not all(isinstance(n, str) for n in names):\n        raise ValueError(names)\n    shown = \", \".join(names)\n    e = json.load(sys.stdin)\n    a = e[\"tool_input\"][\"subagent_type\"]\n    ok = isinstance(a, str) and \"agent_id\" not in e and any(\n        a == n or (n.endswith(\":*\") and a.startswith(n[:-1]) and len(a) > len(n) - 1) for n in names\n    )\nexcept Exception:\n    ok = False\nif not ok:\n    print(\"kanban: only the role spawns, and only \" + (shown or \"no subagent\"), file=sys.stderr)\n    sys.exit(2)\n' '[\"kanban-claude:card-helper\", \"researcher\"]'"
+              }
+            ]
+          }
+        ]
+      },
+      "disableClaudeAiConnectors": true,
+      "skillOverrides": {
+        "council": "off",
+        "pr-explainers": "off"
+      }
+    }
+  },
+  "warden": {
+    "first": [
+      "-p",
+      "<PROMPT>",
+      "--agent",
+      "kc-review:warden",
+      "--model",
+      "opus",
+      "--effort",
+      "high",
+      "--permission-mode",
+      "auto",
+      "--permission-prompts",
+      "none",
+      "--settings",
+      "<SETTINGS>",
+      "--strict-mcp-config",
+      "--mcp-config",
+      "<MCP>",
+      "--output-format",
+      "stream-json",
+      "--verbose",
+      "--no-chrome",
+      "--name",
+      "kanban <TASK> warden",
+      "--tools",
+      "Agent,Bash,Read,Skill,ToolSearch,LSP,WebFetch,WebSearch,ListMcpResourcesTool,ReadMcpResourceTool,TaskCreate,TaskGet,TaskList,TaskUpdate",
+      "--session-id",
+      "<SID>"
+    ],
+    "resume": [
+      "-p",
+      "<PROMPT>",
+      "--agent",
+      "kc-review:warden",
+      "--model",
+      "opus",
+      "--effort",
+      "high",
+      "--permission-mode",
+      "auto",
+      "--permission-prompts",
+      "none",
+      "--settings",
+      "<SETTINGS>",
+      "--strict-mcp-config",
+      "--mcp-config",
+      "<MCP>",
+      "--output-format",
+      "stream-json",
+      "--verbose",
+      "--no-chrome",
+      "--name",
+      "kanban <TASK> warden",
+      "--tools",
+      "Agent,Bash,Read,Skill,ToolSearch,LSP,WebFetch,WebSearch,ListMcpResourcesTool,ReadMcpResourceTool,TaskCreate,TaskGet,TaskList,TaskUpdate",
+      "--resume",
+      "<SID>",
+      "--system-prompt-snapshot",
+      "off"
+    ],
+    "live": [
+      "--agent",
+      "kc-review:warden",
+      "--model",
+      "opus",
+      "--effort",
+      "high",
+      "--permission-mode",
+      "auto",
+      "--settings",
+      "<SETTINGS>",
+      "--strict-mcp-config",
+      "--mcp-config",
+      "<MCP>",
+      "--no-chrome",
+      "--remote-control",
+      "kanban live <TASK> warden",
+      "--tools",
+      "Agent,Bash,Read,Skill,ToolSearch,LSP,WebFetch,WebSearch,ListMcpResourcesTool,ReadMcpResourceTool,TaskCreate,TaskGet,TaskList,TaskUpdate,SendUserFile",
+      "--resume",
+      "<SID>",
+      "--system-prompt-snapshot",
+      "off",
+      "--",
+      "<PROMPT>"
+    ],
+    "settings": {
+      "permissions": {
+        "deny": [
+          "Bash(git push --force:*)",
+          "Bash(git push -f:*)",
+          "Bash(gh pr merge:*)",
+          "Bash(kanban grant:*)",
+          "Edit(/<HOME>/kb-home/**)",
+          "Bash(gh issue comment:*)",
+          "Edit",
+          "Write",
+          "NotebookEdit",
+          "Agent(Explore)",
+          "Agent(Plan)",
+          "Agent(general-purpose)",
+          "Agent(statusline-setup)",
+          "Agent(claude)",
+          "Agent(kanban-claude:card-checker)",
+          "Agent(kanban-claude:card-helper)",
+          "Agent(kc-review:warden)"
+        ],
+        "allow": [
+          "Bash(gh pr create:*)",
+          "Bash(gh pr edit:*)",
+          "Bash(gh pr comment:*)"
+        ]
+      },
+      "enabledPlugins": {
+        "kanban-claude@claude-kanban-plugin": true,
+        "claude-seo@agricidaniel-claude-seo": false,
+        "extra@elsewhere": false,
+        "frontend-design@claude-plugins-official": false,
+        "kc-atlassian@claude-kanban-plugin": false,
+        "kc-code@claude-kanban-plugin": false,
+        "kc-deck@claude-kanban-plugin": false,
+        "kc-marketing@claude-kanban-plugin": false,
+        "kc-research@claude-kanban-plugin": false,
+        "kc-review@claude-kanban-plugin": true,
+        "kc-seo@claude-kanban-plugin": false,
+        "kc-ui@claude-kanban-plugin": false,
+        "last30days@last30days-skill": false,
+        "ponytail@ponytail": true,
+        "cc-plugin-you-should-know@builtin": false
+      },
+      "hooks": {
+        "PreToolUse": [
+          {
+            "matcher": "Agent|Task",
+            "hooks": [
+              {
+                "type": "command",
+                "command": "<PY> -I -c 'import json, sys\nshown = \"\"\ntry:\n    names = json.loads(sys.argv[1])\n    if not isinstance(names, list) or not all(isinstance(n, str) for n in names):\n        raise ValueError(names)\n    shown = \", \".join(names)\n    e = json.load(sys.stdin)\n    a = e[\"tool_input\"][\"subagent_type\"]\n    ok = isinstance(a, str) and \"agent_id\" not in e and any(\n        a == n or (n.endswith(\":*\") and a.startswith(n[:-1]) and len(a) > len(n) - 1) for n in names\n    )\nexcept Exception:\n    ok = False\nif not ok:\n    print(\"kanban: only the role spawns, and only \" + (shown or \"no subagent\"), file=sys.stderr)\n    sys.exit(2)\n' '[\"kc-review:review-helper\"]'"
+              }
+            ]
+          }
+        ]
+      },
+      "disableClaudeAiConnectors": true,
+      "skillOverrides": {
+        "council": "off",
+        "pr-explainers": "off"
+      }
+    }
+  },
+  "atlassian": {
+    "first": [
+      "-p",
+      "<PROMPT>",
+      "--agent",
+      "kc-atlassian:atlassian",
+      "--model",
+      "sonnet",
+      "--effort",
+      "xhigh",
+      "--permission-mode",
+      "auto",
+      "--permission-prompts",
+      "none",
+      "--settings",
+      "<SETTINGS>",
+      "--strict-mcp-config",
+      "--mcp-config",
+      "<MCP>",
+      "--output-format",
+      "stream-json",
+      "--verbose",
+      "--no-chrome",
+      "--name",
+      "kanban <TASK> atlassian",
+      "--tools",
+      "Bash,Read,Skill,ToolSearch,ListMcpResourcesTool,ReadMcpResourceTool",
+      "--session-id",
+      "<SID>"
+    ],
+    "resume": [
+      "-p",
+      "<PROMPT>",
+      "--agent",
+      "kc-atlassian:atlassian",
+      "--model",
+      "sonnet",
+      "--effort",
+      "xhigh",
+      "--permission-mode",
+      "auto",
+      "--permission-prompts",
+      "none",
+      "--settings",
+      "<SETTINGS>",
+      "--strict-mcp-config",
+      "--mcp-config",
+      "<MCP>",
+      "--output-format",
+      "stream-json",
+      "--verbose",
+      "--no-chrome",
+      "--name",
+      "kanban <TASK> atlassian",
+      "--tools",
+      "Bash,Read,Skill,ToolSearch,ListMcpResourcesTool,ReadMcpResourceTool",
+      "--resume",
+      "<SID>",
+      "--system-prompt-snapshot",
+      "off"
+    ],
+    "live": [
+      "--agent",
+      "kc-atlassian:atlassian",
+      "--model",
+      "sonnet",
+      "--effort",
+      "xhigh",
+      "--permission-mode",
+      "auto",
+      "--settings",
+      "<SETTINGS>",
+      "--strict-mcp-config",
+      "--mcp-config",
+      "<MCP>",
+      "--no-chrome",
+      "--remote-control",
+      "kanban live <TASK> atlassian",
+      "--tools",
+      "Bash,Read,Skill,ToolSearch,ListMcpResourcesTool,ReadMcpResourceTool,SendUserFile",
+      "--resume",
+      "<SID>",
+      "--system-prompt-snapshot",
+      "off",
+      "--",
+      "<PROMPT>"
+    ],
+    "settings": {
+      "permissions": {
+        "deny": [
+          "Bash(git push --force:*)",
+          "Bash(git push -f:*)",
+          "Bash(gh pr merge:*)",
+          "Bash(kanban grant:*)",
+          "Edit(/<HOME>/kb-home/**)",
+          "Bash(gh issue comment:*)",
+          "Edit",
+          "Write",
+          "NotebookEdit"
+        ],
+        "allow": [
+          "Bash(gh pr create:*)",
+          "Bash(gh pr edit:*)",
+          "Bash(gh pr comment:*)"
+        ]
+      },
+      "enabledPlugins": {
+        "kanban-claude@claude-kanban-plugin": true,
+        "claude-seo@agricidaniel-claude-seo": false,
+        "extra@elsewhere": false,
+        "frontend-design@claude-plugins-official": false,
+        "kc-atlassian@claude-kanban-plugin": true,
+        "kc-code@claude-kanban-plugin": false,
+        "kc-deck@claude-kanban-plugin": false,
+        "kc-marketing@claude-kanban-plugin": false,
+        "kc-research@claude-kanban-plugin": false,
+        "kc-review@claude-kanban-plugin": false,
+        "kc-seo@claude-kanban-plugin": false,
+        "kc-ui@claude-kanban-plugin": false,
+        "last30days@last30days-skill": false,
+        "ponytail@ponytail": true,
+        "cc-plugin-you-should-know@builtin": false
+      },
+      "hooks": {
+        "PreToolUse": [
+          {
+            "matcher": "Agent|Task",
+            "hooks": [
+              {
+                "type": "command",
+                "command": "<PY> -I -c 'import json, sys\nshown = \"\"\ntry:\n    names = json.loads(sys.argv[1])\n    if not isinstance(names, list) or not all(isinstance(n, str) for n in names):\n        raise ValueError(names)\n    shown = \", \".join(names)\n    e = json.load(sys.stdin)\n    a = e[\"tool_input\"][\"subagent_type\"]\n    ok = isinstance(a, str) and \"agent_id\" not in e and any(\n        a == n or (n.endswith(\":*\") and a.startswith(n[:-1]) and len(a) > len(n) - 1) for n in names\n    )\nexcept Exception:\n    ok = False\nif not ok:\n    print(\"kanban: only the role spawns, and only \" + (shown or \"no subagent\"), file=sys.stderr)\n    sys.exit(2)\n' '[]'"
+              }
+            ]
+          }
+        ]
+      },
+      "disableClaudeAiConnectors": true,
+      "skillOverrides": {
+        "council": "off",
+        "pr-explainers": "off"
+      }
+    }
+  },
+  "marketer": {
+    "first": [
+      "-p",
+      "<PROMPT>",
+      "--agent",
+      "kc-marketing:marketer",
+      "--model",
+      "sonnet",
+      "--effort",
+      "xhigh",
+      "--permission-mode",
+      "auto",
+      "--permission-prompts",
+      "none",
+      "--settings",
+      "<SETTINGS>",
+      "--strict-mcp-config",
+      "--mcp-config",
+      "<MCP>",
+      "--output-format",
+      "stream-json",
+      "--verbose",
+      "--no-chrome",
+      "--name",
+      "kanban <TASK> marketer",
+      "--tools",
+      "Agent,Bash,Read,Edit,Write,Skill,ToolSearch,LSP,WebFetch,WebSearch,ListMcpResourcesTool,ReadMcpResourceTool,TaskCreate,TaskGet,TaskList,TaskUpdate",
+      "--session-id",
+      "<SID>"
+    ],
+    "resume": [
+      "-p",
+      "<PROMPT>",
+      "--agent",
+      "kc-marketing:marketer",
+      "--model",
+      "sonnet",
+      "--effort",
+      "xhigh",
+      "--permission-mode",
+      "auto",
+      "--permission-prompts",
+      "none",
+      "--settings",
+      "<SETTINGS>",
+      "--strict-mcp-config",
+      "--mcp-config",
+      "<MCP>",
+      "--output-format",
+      "stream-json",
+      "--verbose",
+      "--no-chrome",
+      "--name",
+      "kanban <TASK> marketer",
+      "--tools",
+      "Agent,Bash,Read,Edit,Write,Skill,ToolSearch,LSP,WebFetch,WebSearch,ListMcpResourcesTool,ReadMcpResourceTool,TaskCreate,TaskGet,TaskList,TaskUpdate",
+      "--resume",
+      "<SID>",
+      "--system-prompt-snapshot",
+      "off"
+    ],
+    "live": [
+      "--agent",
+      "kc-marketing:marketer",
+      "--model",
+      "sonnet",
+      "--effort",
+      "xhigh",
+      "--permission-mode",
+      "auto",
+      "--settings",
+      "<SETTINGS>",
+      "--strict-mcp-config",
+      "--mcp-config",
+      "<MCP>",
+      "--no-chrome",
+      "--remote-control",
+      "kanban live <TASK> marketer",
+      "--tools",
+      "Agent,Bash,Read,Edit,Write,Skill,ToolSearch,LSP,WebFetch,WebSearch,ListMcpResourcesTool,ReadMcpResourceTool,TaskCreate,TaskGet,TaskList,TaskUpdate,SendUserFile",
+      "--resume",
+      "<SID>",
+      "--system-prompt-snapshot",
+      "off",
+      "--",
+      "<PROMPT>"
+    ],
+    "settings": {
+      "permissions": {
+        "deny": [
+          "Bash(git push --force:*)",
+          "Bash(git push -f:*)",
+          "Bash(gh pr merge:*)",
+          "Bash(kanban grant:*)",
+          "Edit(/<HOME>/kb-home/**)",
+          "Bash(gh issue comment:*)",
+          "Agent(Explore)",
+          "Agent(Plan)",
+          "Agent(general-purpose)",
+          "Agent(statusline-setup)",
+          "Agent(claude)",
+          "Agent(kanban-claude:card-checker)",
+          "Agent(kc-marketing:marketer)",
+          "Agent(kc-seo:seo)"
+        ],
+        "allow": [
+          "Bash(gh pr create:*)",
+          "Bash(gh pr edit:*)",
+          "Bash(gh pr comment:*)"
+        ]
+      },
+      "enabledPlugins": {
+        "kanban-claude@claude-kanban-plugin": true,
+        "claude-seo@agricidaniel-claude-seo": false,
+        "extra@elsewhere": false,
+        "frontend-design@claude-plugins-official": false,
+        "kc-atlassian@claude-kanban-plugin": false,
+        "kc-code@claude-kanban-plugin": false,
+        "kc-deck@claude-kanban-plugin": false,
+        "kc-marketing@claude-kanban-plugin": true,
+        "kc-research@claude-kanban-plugin": false,
+        "kc-review@claude-kanban-plugin": false,
+        "kc-seo@claude-kanban-plugin": true,
+        "kc-ui@claude-kanban-plugin": false,
+        "last30days@last30days-skill": false,
+        "ponytail@ponytail": true,
+        "cc-plugin-you-should-know@builtin": false
+      },
+      "hooks": {
+        "PreToolUse": [
+          {
+            "matcher": "Agent|Task",
+            "hooks": [
+              {
+                "type": "command",
+                "command": "<PY> -I -c 'import json, sys\nshown = \"\"\ntry:\n    names = json.loads(sys.argv[1])\n    if not isinstance(names, list) or not all(isinstance(n, str) for n in names):\n        raise ValueError(names)\n    shown = \", \".join(names)\n    e = json.load(sys.stdin)\n    a = e[\"tool_input\"][\"subagent_type\"]\n    ok = isinstance(a, str) and \"agent_id\" not in e and any(\n        a == n or (n.endswith(\":*\") and a.startswith(n[:-1]) and len(a) > len(n) - 1) for n in names\n    )\nexcept Exception:\n    ok = False\nif not ok:\n    print(\"kanban: only the role spawns, and only \" + (shown or \"no subagent\"), file=sys.stderr)\n    sys.exit(2)\n' '[\"kanban-claude:card-helper\"]'"
+              }
+            ]
+          }
+        ]
+      },
+      "disableClaudeAiConnectors": true,
+      "skillOverrides": {
+        "council": "off"
+      }
+    }
+  },
+  "seo": {
+    "first": [
+      "-p",
+      "<PROMPT>",
+      "--agent",
+      "kc-seo:seo",
+      "--model",
+      "sonnet",
+      "--effort",
+      "xhigh",
+      "--permission-mode",
+      "auto",
+      "--permission-prompts",
+      "none",
+      "--settings",
+      "<SETTINGS>",
+      "--strict-mcp-config",
+      "--mcp-config",
+      "<MCP>",
+      "--output-format",
+      "stream-json",
+      "--verbose",
+      "--no-chrome",
+      "--name",
+      "kanban <TASK> seo",
+      "--tools",
+      "Agent,Bash,Read,Edit,Write,Skill,ToolSearch,LSP,WebFetch,WebSearch,ListMcpResourcesTool,ReadMcpResourceTool,TaskCreate,TaskGet,TaskList,TaskUpdate",
+      "--session-id",
+      "<SID>"
+    ],
+    "resume": [
+      "-p",
+      "<PROMPT>",
+      "--agent",
+      "kc-seo:seo",
+      "--model",
+      "sonnet",
+      "--effort",
+      "xhigh",
+      "--permission-mode",
+      "auto",
+      "--permission-prompts",
+      "none",
+      "--settings",
+      "<SETTINGS>",
+      "--strict-mcp-config",
+      "--mcp-config",
+      "<MCP>",
+      "--output-format",
+      "stream-json",
+      "--verbose",
+      "--no-chrome",
+      "--name",
+      "kanban <TASK> seo",
+      "--tools",
+      "Agent,Bash,Read,Edit,Write,Skill,ToolSearch,LSP,WebFetch,WebSearch,ListMcpResourcesTool,ReadMcpResourceTool,TaskCreate,TaskGet,TaskList,TaskUpdate",
+      "--resume",
+      "<SID>",
+      "--system-prompt-snapshot",
+      "off"
+    ],
+    "live": [
+      "--agent",
+      "kc-seo:seo",
+      "--model",
+      "sonnet",
+      "--effort",
+      "xhigh",
+      "--permission-mode",
+      "auto",
+      "--settings",
+      "<SETTINGS>",
+      "--strict-mcp-config",
+      "--mcp-config",
+      "<MCP>",
+      "--no-chrome",
+      "--remote-control",
+      "kanban live <TASK> seo",
+      "--tools",
+      "Agent,Bash,Read,Edit,Write,Skill,ToolSearch,LSP,WebFetch,WebSearch,ListMcpResourcesTool,ReadMcpResourceTool,TaskCreate,TaskGet,TaskList,TaskUpdate,SendUserFile",
+      "--resume",
+      "<SID>",
+      "--system-prompt-snapshot",
+      "off",
+      "--",
+      "<PROMPT>"
+    ],
+    "settings": {
+      "permissions": {
+        "deny": [
+          "Bash(git push --force:*)",
+          "Bash(git push -f:*)",
+          "Bash(gh pr merge:*)",
+          "Bash(kanban grant:*)",
+          "Edit(/<HOME>/kb-home/**)",
+          "Bash(gh issue comment:*)",
+          "Agent(Explore)",
+          "Agent(Plan)",
+          "Agent(general-purpose)",
+          "Agent(statusline-setup)",
+          "Agent(claude)",
+          "Agent(kanban-claude:card-checker)",
+          "Agent(kc-seo:seo)"
+        ],
+        "allow": [
+          "Bash(gh pr create:*)",
+          "Bash(gh pr edit:*)",
+          "Bash(gh pr comment:*)"
+        ]
+      },
+      "enabledPlugins": {
+        "kanban-claude@claude-kanban-plugin": true,
+        "claude-seo@agricidaniel-claude-seo": true,
+        "extra@elsewhere": false,
+        "frontend-design@claude-plugins-official": false,
+        "kc-atlassian@claude-kanban-plugin": false,
+        "kc-code@claude-kanban-plugin": false,
+        "kc-deck@claude-kanban-plugin": false,
+        "kc-marketing@claude-kanban-plugin": false,
+        "kc-research@claude-kanban-plugin": false,
+        "kc-review@claude-kanban-plugin": false,
+        "kc-seo@claude-kanban-plugin": true,
+        "kc-ui@claude-kanban-plugin": false,
+        "last30days@last30days-skill": false,
+        "ponytail@ponytail": true,
+        "cc-plugin-you-should-know@builtin": false
+      },
+      "hooks": {
+        "PreToolUse": [
+          {
+            "matcher": "Agent|Task",
+            "hooks": [
+              {
+                "type": "command",
+                "command": "<PY> -I -c 'import json, sys\nshown = \"\"\ntry:\n    names = json.loads(sys.argv[1])\n    if not isinstance(names, list) or not all(isinstance(n, str) for n in names):\n        raise ValueError(names)\n    shown = \", \".join(names)\n    e = json.load(sys.stdin)\n    a = e[\"tool_input\"][\"subagent_type\"]\n    ok = isinstance(a, str) and \"agent_id\" not in e and any(\n        a == n or (n.endswith(\":*\") and a.startswith(n[:-1]) and len(a) > len(n) - 1) for n in names\n    )\nexcept Exception:\n    ok = False\nif not ok:\n    print(\"kanban: only the role spawns, and only \" + (shown or \"no subagent\"), file=sys.stderr)\n    sys.exit(2)\n' '[\"kanban-claude:card-helper\", \"claude-seo:*\"]'"
+              }
+            ]
+          }
+        ]
+      },
+      "disableClaudeAiConnectors": true,
+      "skillOverrides": {
+        "council": "off"
+      }
+    }
+  },
+  "presenter": {
+    "first": [
+      "-p",
+      "<PROMPT>",
+      "--agent",
+      "kc-deck:presenter",
+      "--model",
+      "sonnet",
+      "--effort",
+      "xhigh",
+      "--permission-mode",
+      "auto",
+      "--permission-prompts",
+      "none",
+      "--settings",
+      "<SETTINGS>",
+      "--strict-mcp-config",
+      "--mcp-config",
+      "<MCP>",
+      "--output-format",
+      "stream-json",
+      "--verbose",
+      "--no-chrome",
+      "--name",
+      "kanban <TASK> presenter",
+      "--tools",
+      "Agent,Bash,Read,Edit,Write,Skill,ToolSearch,LSP,WebFetch,WebSearch,ListMcpResourcesTool,ReadMcpResourceTool,TaskCreate,TaskGet,TaskList,TaskUpdate",
+      "--session-id",
+      "<SID>"
+    ],
+    "resume": [
+      "-p",
+      "<PROMPT>",
+      "--agent",
+      "kc-deck:presenter",
+      "--model",
+      "sonnet",
+      "--effort",
+      "xhigh",
+      "--permission-mode",
+      "auto",
+      "--permission-prompts",
+      "none",
+      "--settings",
+      "<SETTINGS>",
+      "--strict-mcp-config",
+      "--mcp-config",
+      "<MCP>",
+      "--output-format",
+      "stream-json",
+      "--verbose",
+      "--no-chrome",
+      "--name",
+      "kanban <TASK> presenter",
+      "--tools",
+      "Agent,Bash,Read,Edit,Write,Skill,ToolSearch,LSP,WebFetch,WebSearch,ListMcpResourcesTool,ReadMcpResourceTool,TaskCreate,TaskGet,TaskList,TaskUpdate",
+      "--resume",
+      "<SID>",
+      "--system-prompt-snapshot",
+      "off"
+    ],
+    "live": [
+      "--agent",
+      "kc-deck:presenter",
+      "--model",
+      "sonnet",
+      "--effort",
+      "xhigh",
+      "--permission-mode",
+      "auto",
+      "--settings",
+      "<SETTINGS>",
+      "--strict-mcp-config",
+      "--mcp-config",
+      "<MCP>",
+      "--no-chrome",
+      "--remote-control",
+      "kanban live <TASK> presenter",
+      "--tools",
+      "Agent,Bash,Read,Edit,Write,Skill,ToolSearch,LSP,WebFetch,WebSearch,ListMcpResourcesTool,ReadMcpResourceTool,TaskCreate,TaskGet,TaskList,TaskUpdate,SendUserFile",
+      "--resume",
+      "<SID>",
+      "--system-prompt-snapshot",
+      "off",
+      "--",
+      "<PROMPT>"
+    ],
+    "settings": {
+      "permissions": {
+        "deny": [
+          "Bash(git push --force:*)",
+          "Bash(git push -f:*)",
+          "Bash(gh pr merge:*)",
+          "Bash(kanban grant:*)",
+          "Edit(/<HOME>/kb-home/**)",
+          "Bash(gh issue comment:*)",
+          "Agent(Explore)",
+          "Agent(Plan)",
+          "Agent(general-purpose)",
+          "Agent(statusline-setup)",
+          "Agent(claude)",
+          "Agent(kanban-claude:card-checker)",
+          "Agent(kc-deck:presenter)"
+        ],
+        "allow": [
+          "Bash(gh pr create:*)",
+          "Bash(gh pr edit:*)",
+          "Bash(gh pr comment:*)"
+        ]
+      },
+      "enabledPlugins": {
+        "kanban-claude@claude-kanban-plugin": true,
+        "claude-seo@agricidaniel-claude-seo": false,
+        "extra@elsewhere": false,
+        "frontend-design@claude-plugins-official": false,
+        "kc-atlassian@claude-kanban-plugin": false,
+        "kc-code@claude-kanban-plugin": false,
+        "kc-deck@claude-kanban-plugin": true,
+        "kc-marketing@claude-kanban-plugin": false,
+        "kc-research@claude-kanban-plugin": false,
+        "kc-review@claude-kanban-plugin": false,
+        "kc-seo@claude-kanban-plugin": false,
+        "kc-ui@claude-kanban-plugin": false,
+        "last30days@last30days-skill": false,
+        "ponytail@ponytail": true,
+        "cc-plugin-you-should-know@builtin": false
+      },
+      "hooks": {
+        "PreToolUse": [
+          {
+            "matcher": "Agent|Task",
+            "hooks": [
+              {
+                "type": "command",
+                "command": "<PY> -I -c 'import json, sys\nshown = \"\"\ntry:\n    names = json.loads(sys.argv[1])\n    if not isinstance(names, list) or not all(isinstance(n, str) for n in names):\n        raise ValueError(names)\n    shown = \", \".join(names)\n    e = json.load(sys.stdin)\n    a = e[\"tool_input\"][\"subagent_type\"]\n    ok = isinstance(a, str) and \"agent_id\" not in e and any(\n        a == n or (n.endswith(\":*\") and a.startswith(n[:-1]) and len(a) > len(n) - 1) for n in names\n    )\nexcept Exception:\n    ok = False\nif not ok:\n    print(\"kanban: only the role spawns, and only \" + (shown or \"no subagent\"), file=sys.stderr)\n    sys.exit(2)\n' '[\"kanban-claude:card-helper\"]'"
+              }
+            ]
+          }
+        ]
+      },
+      "disableClaudeAiConnectors": true,
+      "skillOverrides": {
+        "council": "off"
+      }
+    }
+  }
+}

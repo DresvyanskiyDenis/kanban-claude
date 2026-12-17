@@ -1,0 +1,12 @@
+{
+  "name": "kc-review",
+  "version": "0.1.0.dev1",
+  "description": "The warden role of kanban-claude: the independent pull request reviewer, its review-helper subagent and the kanban-code-review procedure.",
+  "author": {
+    "name": "DresvyanskiyDenis",
+    "url": "https://github.com/DresvyanskiyDenis"
+  },
+  "homepage": "https://github.com/DresvyanskiyDenis/kanban-claude",
+  "repository": "https://github.com/DresvyanskiyDenis/kanban-claude",
+  "license": "MIT"
+}

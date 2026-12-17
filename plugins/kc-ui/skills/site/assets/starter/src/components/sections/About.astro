@@ -1,0 +1,56 @@
+---
+interface Props {
+  headline?: string;
+  description?: string;
+  image?: string;
+  imagePrompt?: string;
+  values?: string[];
+}
+
+const {
+  headline = 'Über uns',
+  description = 'Wir sind ein professionelles Team mit langjähriger Erfahrung und Leidenschaft für unsere Arbeit. Ihre Zufriedenheit steht bei uns an erster Stelle.',
+  image = '/generated/about.webp',
+  imagePrompt = 'Team portrait, professional and friendly',
+  values = [
+    'Qualität und Professionalität',
+    'Individuelle Beratung',
+    'Kundenorientierter Service',
+    'Langjährige Erfahrung',
+  ],
+} = Astro.props;
+---
+
+<section id="uber-uns" class="py-16 md:py-24 bg-[var(--color-paper)]">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="grid md:grid-cols-2 gap-12 items-center">
+      <div class="relative aspect-[4/3] rounded-[var(--radius-lg)] overflow-hidden bg-[var(--color-paper-2)]">
+        <img
+          src={image}
+          data-media-prompt={imagePrompt}
+          alt="Über uns"
+          class="w-full h-full object-cover"
+          loading="lazy"
+        />
+      </div>
+
+      <div class="space-y-6">
+        <h2 class="text-[var(--text-2xl)] md:text-[var(--text-3xl)] font-bold text-[var(--color-ink)]">
+          {headline}
+        </h2>
+        <p class="text-[var(--text-md)] text-[var(--color-ink-muted)] leading-relaxed">
+          {description}
+        </p>
+
+        <div class="space-y-3 pt-4">
+          {values.map((value) => (
+            <div class="flex items-center gap-3">
+              <div class="w-2 h-2 rounded-full bg-[var(--color-accent)]"></div>
+              <p class="text-[var(--color-ink)]">{value}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

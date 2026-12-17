@@ -1,0 +1,79 @@
+---
+interface PriceItem {
+  service: string;
+  price: string;
+  duration?: string;
+  description?: string;
+}
+
+interface Props {
+  headline?: string;
+  subheadline?: string;
+  items?: PriceItem[];
+}
+
+const {
+  headline = 'Unsere Preise',
+  subheadline = 'Transparente und faire Preise für alle Leistungen',
+  items = [
+    {
+      service: 'Basis-Service',
+      price: 'ab 49€',
+      duration: '30 Min.',
+      description: 'Grundlegende Beratung und Service',
+    },
+    {
+      service: 'Premium-Service',
+      price: 'ab 89€',
+      duration: '60 Min.',
+      description: 'Umfassende Betreuung und Beratung',
+    },
+    {
+      service: 'Deluxe-Paket',
+      price: 'ab 149€',
+      duration: '90 Min.',
+      description: 'Vollständiges Premium-Erlebnis',
+    },
+  ],
+} = Astro.props;
+---
+
+<section id="preise" class="py-16 md:py-24 bg-[var(--color-paper-2)]">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="text-center mb-12">
+      <h2 class="text-[var(--text-2xl)] md:text-[var(--text-3xl)] font-bold text-[var(--color-ink)] mb-4">
+        {headline}
+      </h2>
+      <p class="text-[var(--text-md)] text-[var(--color-ink-muted)] max-w-2xl mx-auto">
+        {subheadline}
+      </p>
+    </div>
+
+    <div class="grid md:grid-cols-3 gap-8 max-w-5xl mx-auto">
+      {items.map((item) => (
+        <div class="bg-[var(--color-paper)] p-8 rounded-[var(--radius-lg)] border-2 border-[var(--color-border)] hover:border-[var(--color-accent)] transition-all duration-[var(--dur-normal)] hover:shadow-lg">
+          <h3 class="text-[var(--text-xl)] font-semibold text-[var(--color-ink)] mb-2">
+            {item.service}
+          </h3>
+          {item.duration && (
+            <p class="text-[var(--color-ink-muted)] text-sm mb-4">{item.duration}</p>
+          )}
+          <div class="text-[var(--text-3xl)] font-bold text-[var(--color-accent)] mb-4">
+            {item.price}
+          </div>
+          {item.description && (
+            <p class="text-[var(--color-ink-muted)] mb-6">
+              {item.description}
+            </p>
+          )}
+          <a
+            href="#termin"
+            class="block w-full text-center bg-[var(--color-accent)] hover:bg-[var(--color-accent-hover)] text-white px-4 py-2 rounded-[var(--radius-md)] transition-colors duration-[var(--dur-fast)] font-medium"
+          >
+            Jetzt buchen
+          </a>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>

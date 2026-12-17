@@ -1,0 +1,12 @@
+{
+  "name": "kc-research",
+  "version": "0.1.0.dev1",
+  "description": "The scout role of kanban-claude: answers one research question from primary sources in one report file.",
+  "author": {
+    "name": "DresvyanskiyDenis",
+    "url": "https://github.com/DresvyanskiyDenis"
+  },
+  "homepage": "https://github.com/DresvyanskiyDenis/kanban-claude",
+  "repository": "https://github.com/DresvyanskiyDenis/kanban-claude",
+  "license": "MIT"
+}

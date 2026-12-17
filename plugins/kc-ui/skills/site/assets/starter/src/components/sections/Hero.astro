@@ -1,0 +1,58 @@
+---
+interface Props {
+  headline?: string;
+  subheadline?: string;
+  ctaText?: string;
+  ctaHref?: string;
+  heroImage?: string;
+  heroImagePrompt?: string;
+}
+
+const {
+  headline = 'Willkommen bei Ihrem lokalen Service',
+  subheadline = 'Professionelle Dienstleistungen für Sie und Ihre Familie',
+  ctaText = 'Jetzt Termin vereinbaren',
+  ctaHref = '#termin',
+  heroImage = '/generated/hero.webp',
+  heroImagePrompt = 'Hero image: professional service environment, welcoming atmosphere',
+} = Astro.props;
+---
+
+<section class="relative overflow-hidden bg-gradient-to-br from-[var(--color-paper)] to-[var(--color-paper-2)] py-20 md:py-32">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="grid md:grid-cols-2 gap-12 items-center">
+      <div class="space-y-6">
+        <h1 class="text-[var(--text-3xl)] md:text-[var(--text-display)] font-bold text-[var(--color-ink)] leading-tight">
+          {headline}
+        </h1>
+        <p class="text-[var(--text-lg)] text-[var(--color-ink-muted)] leading-relaxed">
+          {subheadline}
+        </p>
+        <div class="flex gap-4 pt-4">
+          <a
+            href={ctaHref}
+            class="inline-block bg-[var(--color-accent)] hover:bg-[var(--color-accent-hover)] text-white px-6 py-3 rounded-[var(--radius-md)] transition-colors duration-[var(--dur-normal)] font-medium"
+          >
+            {ctaText}
+          </a>
+          <a
+            href="#leistungen"
+            class="inline-block border-2 border-[var(--color-border)] hover:border-[var(--color-accent)] text-[var(--color-ink)] px-6 py-3 rounded-[var(--radius-md)] transition-colors duration-[var(--dur-normal)] font-medium"
+          >
+            Mehr erfahren
+          </a>
+        </div>
+      </div>
+
+      <div class="relative aspect-[4/3] rounded-[var(--radius-lg)] overflow-hidden bg-[var(--color-paper-2)]">
+        <img
+          src={heroImage}
+          data-media-prompt={heroImagePrompt}
+          alt="Hero"
+          class="w-full h-full object-cover"
+          loading="eager"
+        />
+      </div>
+    </div>
+  </div>
+</section>

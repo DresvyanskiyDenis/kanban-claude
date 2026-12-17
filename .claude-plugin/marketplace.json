@@ -1,0 +1,53 @@
+{
+  "name": "claude-kanban-plugin",
+  "owner": { "name": "DresvyanskiyDenis", "url": "https://github.com/DresvyanskiyDenis" },
+  "description": "A local kanban board whose cards are worked by headless Claude Code agents.",
+  "allowCrossMarketplaceDependenciesOn": ["claude-plugins-official"],
+  "plugins": [
+    {
+      "name": "kanban-claude",
+      "source": "./plugins/kanban-claude",
+      "description": "A local kanban board whose cards are worked by headless Claude Code agents. The roles (builder, designer, researcher, PR reviewer, Atlassian writer, marketer, SEO, presenter) come in the kc-* plugins of the same marketplace."
+    },
+    {
+      "name": "kc-code",
+      "source": "./plugins/kc-code",
+      "description": "The smith role of kanban-claude: the code builder that takes a card to a reviewed pull request, and the simplify-code-card skill."
+    },
+    {
+      "name": "kc-research",
+      "source": "./plugins/kc-research",
+      "description": "The scout role of kanban-claude: answers one research question from primary sources in one report file."
+    },
+    {
+      "name": "kc-review",
+      "source": "./plugins/kc-review",
+      "description": "The warden role of kanban-claude: the independent pull request reviewer, its review-helper subagent and the kanban-code-review procedure."
+    },
+    {
+      "name": "kc-atlassian",
+      "source": "./plugins/kc-atlassian",
+      "description": "The atlassian role of kanban-claude: one Jira or Confluence write that a card spells out."
+    },
+    {
+      "name": "kc-ui",
+      "source": "./plugins/kc-ui",
+      "description": "The designer role of kanban-claude: UI and UX cards checked in a real browser, with its UI skills, guidelines and site pipeline references."
+    },
+    {
+      "name": "kc-marketing",
+      "source": "./plugins/kc-marketing",
+      "description": "The marketer role of kanban-claude: copy, ads, channels, launch checklists and Telegram channel analysis as drafts, with its marketing skills and guidelines."
+    },
+    {
+      "name": "kc-seo",
+      "source": "./plugins/kc-seo",
+      "description": "The seo role of kanban-claude: site audits through claude-seo, Yandex Wordstat keyword demand and Yandex Metrika analytics, ending in a report or a pull request."
+    },
+    {
+      "name": "kc-deck",
+      "source": "./plugins/kc-deck",
+      "description": "The presenter role of kanban-claude: HTML presentation decks with a per-slide overflow gate and PDF and editable PPTX export, plus the brand and storyline skills."
+    }
+  ]
+}

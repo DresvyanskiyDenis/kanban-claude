@@ -1,0 +1,57 @@
+---
+interface Props {
+  logo?: string;
+  companyName?: string;
+}
+
+const { logo = '/logo.svg', companyName = 'Ihr Unternehmen' } = Astro.props;
+
+const navItems = [
+  { href: '#leistungen', label: 'Leistungen' },
+  { href: '#preise', label: 'Preise' },
+  { href: '#galerie', label: 'Galerie' },
+  { href: '#bewertungen', label: 'Bewertungen' },
+  { href: '#uber-uns', label: 'Über uns' },
+  { href: '#kontakt', label: 'Kontakt' },
+];
+---
+
+<header class="sticky top-0 z-50 bg-[var(--color-paper)] border-b border-[var(--color-border)]">
+  <nav class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+    <a href="/" class="flex items-center gap-2 text-[var(--color-ink)] hover:text-[var(--color-accent)] transition-colors duration-[var(--dur-fast)]">
+      <img src={logo} alt={companyName} class="h-8 w-auto" />
+      <span class="font-semibold text-[var(--text-md)]">{companyName}</span>
+    </a>
+
+    <ul class="hidden md:flex items-center gap-6">
+      {navItems.map((item) => (
+        <li>
+          <a
+            href={item.href}
+            class="text-[var(--color-ink-muted)] hover:text-[var(--color-accent)] transition-colors duration-[var(--dur-fast)] text-sm"
+          >
+            {item.label}
+          </a>
+        </li>
+      ))}
+    </ul>
+
+    <a
+      href="#termin"
+      class="bg-[var(--color-accent)] hover:bg-[var(--color-accent-hover)] text-white px-4 py-2 rounded-[var(--radius-md)] transition-colors duration-[var(--dur-fast)] text-sm font-medium"
+    >
+      Termin buchen
+    </a>
+
+    <!-- Mobile menu button (expand as needed) -->
+    <button
+      type="button"
+      class="md:hidden p-2 text-[var(--color-ink-muted)] hover:text-[var(--color-accent)]"
+      aria-label="Menü öffnen"
+    >
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-6 h-6">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
+      </svg>
+    </button>
+  </nav>
+</header>

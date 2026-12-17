@@ -1,0 +1,77 @@
+---
+interface GalleryImage {
+  src: string;
+  alt: string;
+  prompt?: string;
+}
+
+interface Props {
+  headline?: string;
+  subheadline?: string;
+  images?: GalleryImage[];
+}
+
+const {
+  headline = 'Unsere Galerie',
+  subheadline = 'Einblicke in unsere Arbeit und unsere Räumlichkeiten',
+  images = [
+    {
+      src: '/generated/gallery-1.webp',
+      alt: 'Galerie Bild 1',
+      prompt: 'Professional interior, modern and welcoming',
+    },
+    {
+      src: '/generated/gallery-2.webp',
+      alt: 'Galerie Bild 2',
+      prompt: 'Service environment, clean and organized',
+    },
+    {
+      src: '/generated/gallery-3.webp',
+      alt: 'Galerie Bild 3',
+      prompt: 'Team at work, friendly atmosphere',
+    },
+    {
+      src: '/generated/gallery-4.webp',
+      alt: 'Galerie Bild 4',
+      prompt: 'Detail shot of quality service',
+    },
+    {
+      src: '/generated/gallery-5.webp',
+      alt: 'Galerie Bild 5',
+      prompt: 'Customer area, comfortable setting',
+    },
+    {
+      src: '/generated/gallery-6.webp',
+      alt: 'Galerie Bild 6',
+      prompt: 'Professional equipment and tools',
+    },
+  ],
+} = Astro.props;
+---
+
+<section id="galerie" class="py-16 md:py-24 bg-[var(--color-paper)]">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="text-center mb-12">
+      <h2 class="text-[var(--text-2xl)] md:text-[var(--text-3xl)] font-bold text-[var(--color-ink)] mb-4">
+        {headline}
+      </h2>
+      <p class="text-[var(--text-md)] text-[var(--color-ink-muted)] max-w-2xl mx-auto">
+        {subheadline}
+      </p>
+    </div>
+
+    <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
+      {images.map((image) => (
+        <div class="relative aspect-square overflow-hidden rounded-[var(--radius-md)] bg-[var(--color-paper-2)] group">
+          <img
+            src={image.src}
+            alt={image.alt}
+            data-media-prompt={image.prompt}
+            class="w-full h-full object-cover transition-transform duration-[var(--dur-slow)] group-hover:scale-105"
+            loading="lazy"
+          />
+        </div>
+      ))}
+    </div>
+  </div>
+</section>

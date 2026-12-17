@@ -1,0 +1,53 @@
+name: Deploy to home-server
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Connect to Tailscale
+        uses: tailscale/github-action@v2
+        with:
+          oauth-client-id: ${{ secrets.TS_OAUTH_CLIENT_ID }}
+          oauth-secret: ${{ secrets.TS_OAUTH_SECRET }}
+          tags: tag:ci
+
+      - name: Set up SSH
+        run: |
+          mkdir -p ~/.ssh
+          echo "${{ secrets.DEPLOY_SSH_KEY }}" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          ssh-keyscan -H ${{ secrets.DEPLOY_HOST }} >> ~/.ssh/known_hosts
+
+      - name: Deploy via SSH
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+        run: |
+          ssh -i ~/.ssh/deploy_key $DEPLOY_USER@$DEPLOY_HOST << 'EOF'
+            cd ~/{{SITE_SLUG}}
+            git pull origin main
+            docker compose up -d --build
+          EOF
+
+# ====================================================================
+# Required GitHub Secrets (configure in repo Settings > Secrets):
+# ====================================================================
+# TS_OAUTH_CLIENT_ID   - Tailscale OAuth client ID for GitHub Actions
+# TS_OAUTH_SECRET      - Tailscale OAuth secret for GitHub Actions
+# DEPLOY_SSH_KEY       - Private SSH key (corresponding public key in ~/.ssh/authorized_keys on server)
+# DEPLOY_HOST          - Server hostname or Tailscale IP (e.g., 100.64.0.10)
+# DEPLOY_USER          - SSH user on server (e.g., deploy)
+#
+# On server, ensure:
+# - SSH public key added to ~/.ssh/authorized_keys
+# - Project directory exists at ~/{{SITE_SLUG}}
+# - Initial git clone already done
+# - Docker and docker-compose installed

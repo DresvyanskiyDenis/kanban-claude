@@ -1,0 +1,148 @@
+/* Dresvyanskiy design: brand pack. The deck form of DESIGN.md next to this file, which is the
+ * single source; brand-lint.mjs fails when the two name different hex values.
+ *
+ * Contract (deck-contract.md §8): this block sets only custom properties, color-scheme and
+ * @font-face. Never geometry, never a selector other than :root. Every name the deck reads is a
+ * --deck-* name; the deck's mapping block, outside the markers, turns them into component names.
+ * The stations, the spine, the type scale and the chart rules are geometry: they live in the
+ * starter, not here.
+ */
+
+/* Onest and JetBrains Mono (SIL OFL 1.1, licences in fonts/), static TTFs, 400 and 700 only.
+ * The deck folder ships them as siblings in fonts/ (never base64); the PPTX export embeds each. */
+@font-face{font-family:"Onest";font-weight:400;font-style:normal;font-display:block;
+  src:url("fonts/Onest-Regular.ttf") format("truetype")}
+@font-face{font-family:"Onest";font-weight:700;font-style:normal;font-display:block;
+  src:url("fonts/Onest-Bold.ttf") format("truetype")}
+@font-face{font-family:"JetBrains Mono";font-weight:400;font-style:normal;font-display:block;
+  src:url("fonts/JetBrainsMono-Regular.ttf") format("truetype")}
+@font-face{font-family:"JetBrains Mono";font-weight:700;font-style:normal;font-display:block;
+  src:url("fonts/JetBrainsMono-Bold.ttf") format("truetype")}
+
+:root{
+  color-scheme: light;
+
+  /* raw palette */
+  --ds-canvas: #ffffff;
+  --ds-plate: #f3f5f8;
+  --ds-brand-tint: #e9ecfd;
+  --ds-ink: #000000;
+  --ds-ink-2: #333b49;
+  --ds-ink-note: #586174;
+  --ds-rule: #d7dbe3;
+  --ds-rule-strong: #868e9c;
+  --ds-brand: #2740ea;
+  --ds-brand-deep: #1a2bb0;
+  --ds-on-brand-soft: #d9defc;
+  --ds-rule-on-brand: #6f81f2;
+  --ds-data-2: #d9591a;
+  --ds-data-3: #0f9e8a;
+  --ds-data-4: #a23b8f;
+  --ds-data-context: #7c8594;
+
+  /* surfaces; the inverse surface is the ultramarine section opener */
+  --deck-color-bg: var(--ds-canvas);
+  --deck-color-bg-subtle: var(--ds-plate);
+  --deck-color-bg-muted: var(--ds-plate);
+  --deck-color-bg-panel: var(--ds-plate);
+  --deck-color-bg-focus: var(--ds-brand-tint);
+  --deck-color-bg-inverse: var(--ds-brand);
+  --deck-color-bg-inverse-muted: var(--ds-brand-deep);
+  --deck-color-scrim: rgba(0, 0, 0, 0.55);
+
+  /* text */
+  --deck-color-text: var(--ds-ink);
+  --deck-color-text-muted: var(--ds-ink-2);
+  --deck-color-text-subtle: var(--ds-ink-note);
+  --deck-color-text-inverse: var(--ds-canvas);
+  --deck-color-text-inverse-muted: var(--ds-on-brand-soft);
+  --deck-color-text-inverse-subtle: var(--ds-on-brand-soft);
+
+  /* lines: rules, spine, grid (subtle); axes, plate and image outlines (strong) */
+  --deck-color-border-subtle: var(--ds-rule);
+  --deck-color-border-strong: var(--ds-rule-strong);
+  --deck-color-border-inverse: var(--ds-rule-on-brand);
+  --deck-color-border-inverse-strong: var(--ds-on-brand-soft);
+
+  /* the one accent */
+  --deck-color-accent: var(--ds-brand);
+  --deck-color-accent-ink: var(--ds-brand);
+  --deck-color-accent-on-dark: var(--ds-canvas);
+  --deck-color-text-on-accent: var(--ds-canvas);
+
+  /* chart slots in fixed order: 1 focus, 2-4 only when three or more series are named,
+   * 5 context grey only beside slot 1. Text never wears a series colour: the -ink partners
+   * are text inks. */
+  --deck-tone-1: var(--ds-brand);        --deck-tone-1-ink: var(--ds-brand);
+  --deck-tone-2: var(--ds-data-2);       --deck-tone-2-ink: var(--ds-ink-2);
+  --deck-tone-3: var(--ds-data-3);       --deck-tone-3-ink: var(--ds-ink-2);
+  --deck-tone-4: var(--ds-data-4);       --deck-tone-4-ink: var(--ds-ink-2);
+  --deck-tone-5: var(--ds-data-context); --deck-tone-5-ink: var(--ds-ink-note);
+  --deck-tone-6: var(--ds-ink-2);        --deck-tone-6-ink: var(--ds-ink-2);
+
+  /* status: the design names none; borrowed from the chart slots, always with a word */
+  --deck-color-success: var(--ds-data-3); --deck-color-success-ink: var(--ds-ink-2);
+  --deck-color-warning: var(--ds-data-2); --deck-color-warning-ink: var(--ds-ink-2);
+  --deck-color-error: var(--ds-data-4);   --deck-color-error-ink: var(--ds-ink-2);
+
+  /* square corners; 2px only on inline code */
+  --deck-radius: 0px;
+  --deck-radius-sm: 2px;
+
+  --deck-font-heading: "Onest", Arial, sans-serif;
+  --deck-font-body: "Onest", Arial, sans-serif;
+  --deck-font-mono: "JetBrains Mono", "Courier New", monospace;
+}
+
+/* Dark (the D key, or an OS in dark mode): derived, the design defines none. Black sheet, the
+ * light ramp's greys reused for text and lines, ultramarine kept for fills and openers. */
+@media (prefers-color-scheme:dark){
+  :root:where(:not([data-theme="light"])){
+    color-scheme: dark;
+    --deck-color-bg: var(--ds-ink);
+    --deck-color-bg-subtle: var(--ds-ink);
+    --deck-color-bg-muted: var(--ds-ink-2);
+    --deck-color-bg-panel: var(--ds-ink-2);
+    --deck-color-bg-focus: var(--ds-brand-deep);
+    --deck-color-text: var(--ds-canvas);
+    --deck-color-text-muted: var(--ds-rule);
+    --deck-color-text-subtle: var(--ds-rule-strong);
+    --deck-color-border-subtle: var(--ds-ink-2);
+    --deck-color-border-strong: var(--ds-data-context);
+    --deck-color-accent-ink: var(--ds-rule-on-brand);
+    --deck-tone-1-ink: var(--ds-rule-on-brand);
+    --deck-tone-2-ink: var(--ds-rule);
+    --deck-tone-3-ink: var(--ds-rule);
+    --deck-tone-4-ink: var(--ds-rule);
+    --deck-tone-5-ink: var(--ds-rule-strong);
+    --deck-tone-6: var(--ds-rule);
+    --deck-tone-6-ink: var(--ds-rule);
+    --deck-color-success-ink: var(--ds-rule);
+    --deck-color-warning-ink: var(--ds-rule);
+    --deck-color-error-ink: var(--ds-rule);
+  }
+}
+:root[data-theme="dark"]{
+    color-scheme: dark;
+    --deck-color-bg: var(--ds-ink);
+    --deck-color-bg-subtle: var(--ds-ink);
+    --deck-color-bg-muted: var(--ds-ink-2);
+    --deck-color-bg-panel: var(--ds-ink-2);
+    --deck-color-bg-focus: var(--ds-brand-deep);
+    --deck-color-text: var(--ds-canvas);
+    --deck-color-text-muted: var(--ds-rule);
+    --deck-color-text-subtle: var(--ds-rule-strong);
+    --deck-color-border-subtle: var(--ds-ink-2);
+    --deck-color-border-strong: var(--ds-data-context);
+    --deck-color-accent-ink: var(--ds-rule-on-brand);
+    --deck-tone-1-ink: var(--ds-rule-on-brand);
+    --deck-tone-2-ink: var(--ds-rule);
+    --deck-tone-3-ink: var(--ds-rule);
+    --deck-tone-4-ink: var(--ds-rule);
+    --deck-tone-5-ink: var(--ds-rule-strong);
+    --deck-tone-6: var(--ds-rule);
+    --deck-tone-6-ink: var(--ds-rule);
+    --deck-color-success-ink: var(--ds-rule);
+    --deck-color-warning-ink: var(--ds-rule);
+    --deck-color-error-ink: var(--ds-rule);
+}

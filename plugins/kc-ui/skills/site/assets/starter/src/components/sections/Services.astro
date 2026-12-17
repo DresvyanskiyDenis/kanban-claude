@@ -1,0 +1,67 @@
+---
+interface Service {
+  title: string;
+  description: string;
+  icon?: string;
+}
+
+interface Props {
+  headline?: string;
+  subheadline?: string;
+  services?: Service[];
+}
+
+const {
+  headline = 'Unsere Leistungen',
+  subheadline = 'Wir bieten Ihnen ein umfassendes Angebot an professionellen Dienstleistungen',
+  services = [
+    {
+      title: 'Beratung',
+      description: 'Individuelle Beratung für Ihre Bedürfnisse',
+      icon: '💬',
+    },
+    {
+      title: 'Service A',
+      description: 'Beschreibung der Dienstleistung A',
+      icon: '⭐',
+    },
+    {
+      title: 'Service B',
+      description: 'Beschreibung der Dienstleistung B',
+      icon: '✨',
+    },
+    {
+      title: 'Service C',
+      description: 'Beschreibung der Dienstleistung C',
+      icon: '🎯',
+    },
+  ],
+} = Astro.props;
+---
+
+<section id="leistungen" class="py-16 md:py-24 bg-[var(--color-paper)]">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="text-center mb-12">
+      <h2 class="text-[var(--text-2xl)] md:text-[var(--text-3xl)] font-bold text-[var(--color-ink)] mb-4">
+        {headline}
+      </h2>
+      <p class="text-[var(--text-md)] text-[var(--color-ink-muted)] max-w-2xl mx-auto">
+        {subheadline}
+      </p>
+    </div>
+
+    <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-8">
+      {services.map((service) => (
+        <div class="bg-[var(--color-paper-2)] p-6 rounded-[var(--radius-lg)] border border-[var(--color-border)] hover:border-[var(--color-accent)] transition-colors duration-[var(--dur-normal)]">
+          <div class="text-4xl mb-4">{service.icon}</div>
+          <h3 class="text-[var(--text-lg)] font-semibold text-[var(--color-ink)] mb-2">
+            {service.title}
+          </h3>
+          <p class="text-[var(--color-ink-muted)]">
+            {service.description}
+          </p>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>

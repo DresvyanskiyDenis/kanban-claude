@@ -1,0 +1,196 @@
+---
+/**
+ * Universal micro-animation player for Rive (.riv) and Lottie (.lottie) files.
+ *
+ * Features:
+ * - Lazy-loads runtime libraries only when animation enters viewport
+ * - Respects prefers-reduced-motion (shows static first frame)
+ * - Automatic type detection from file extension
+ * - Minimal Core Web Vitals impact
+ *
+ * Usage:
+ * ```astro
+ * <Animation
+ *   src="/animations/loader.riv"
+ *   width="64px"
+ *   height="64px"
+ *   ariaLabel="Loading animation"
+ * />
+ * ```
+ */
+
+interface Props {
+  /** Path to animation file relative to /public (e.g., '/animations/loader.riv') */
+  src: string;
+  /** Animation type (auto-detected from extension if not provided) */
+  type?: 'rive' | 'lottie';
+  /** Auto-play when visible (default: true) */
+  autoplay?: boolean;
+  /** Loop animation (default: true) */
+  loop?: boolean;
+  /** Width (CSS value, default: '100%') */
+  width?: string;
+  /** Height (CSS value, default: 'auto') */
+  height?: string;
+  /** Accessibility label */
+  ariaLabel?: string;
+  /** CSS class for container */
+  class?: string;
+}
+
+const {
+  src,
+  type,
+  autoplay = true,
+  loop = true,
+  width = '100%',
+  height = 'auto',
+  ariaLabel,
+  class: className,
+} = Astro.props;
+
+// Auto-detect type from extension
+const detectedType = type || (src.endsWith('.riv') ? 'rive' : 'lottie');
+
+// Generate unique ID for this instance
+const canvasId = `animation-${Math.random().toString(36).slice(2, 11)}`;
+---
+
+<div
+  class={`animation-container ${className || ''}`}
+  style={`width: ${width}; height: ${height};`}
+  data-animation-src={src}
+  data-animation-type={detectedType}
+  data-autoplay={autoplay}
+  data-loop={loop}
+  role="img"
+  aria-label={ariaLabel || 'Animation'}
+>
+  <canvas id={canvasId} style="width: 100%; height: 100%; display: block;"></canvas>
+</div>
+
+<script>
+  // Track loaded libraries to avoid duplicate imports
+  const loadedLibraries = new Set<string>();
+
+  // Check if user prefers reduced motion
+  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // Initialize animations when they enter viewport
+  function initAnimation(container: HTMLElement) {
+    const canvas = container.querySelector('canvas');
+    if (!canvas) return;
+
+    const src = container.dataset.animationSrc;
+    const type = container.dataset.animationType;
+    const autoplay = container.dataset.autoplay === 'true';
+    const loop = container.dataset.loop === 'true';
+
+    if (!src || !type) return;
+
+    // If reduced motion is preferred, load first frame only
+    if (prefersReducedMotion) {
+      // For now, just hide the canvas
+      // TODO: Extract and show first frame
+      canvas.style.opacity = '0.5';
+      return;
+    }
+
+    if (type === 'rive') {
+      loadRiveAnimation(canvas, src, { autoplay, loop });
+    } else if (type === 'lottie') {
+      loadLottieAnimation(canvas, src, { autoplay, loop });
+    }
+  }
+
+  // Load and play Rive animation
+  async function loadRiveAnimation(
+    canvas: HTMLCanvasElement,
+    src: string,
+    options: { autoplay: boolean; loop: boolean }
+  ) {
+    if (!loadedLibraries.has('rive')) {
+      await import('@rive-app/canvas');
+      loadedLibraries.add('rive');
+    }
+
+    const { Rive } = window as any;
+
+    new Rive({
+      src,
+      canvas,
+      autoplay: options.autoplay,
+      stateMachines: options.loop ? 'State Machine 1' : undefined,
+      onLoad: () => {
+        canvas.style.opacity = '1';
+      },
+    });
+  }
+
+  // Load and play Lottie animation
+  async function loadLottieAnimation(
+    canvas: HTMLCanvasElement,
+    src: string,
+    options: { autoplay: boolean; loop: boolean }
+  ) {
+    if (!loadedLibraries.has('lottie')) {
+      await import('@lottiefiles/dotlottie-web');
+      loadedLibraries.add('lottie');
+    }
+
+    const { DotLottie } = window as any;
+
+    const dotLottie = new DotLottie({
+      canvas,
+      src,
+      autoplay: options.autoplay,
+      loop: options.loop,
+    });
+
+    dotLottie.addEventListener('load', () => {
+      canvas.style.opacity = '1';
+    });
+  }
+
+  // Set up IntersectionObserver for lazy loading
+  const observer = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          const container = entry.target as HTMLElement;
+          initAnimation(container);
+          observer.unobserve(container);
+        }
+      });
+    },
+    {
+      rootMargin: '50px', // Start loading slightly before entering viewport
+    }
+  );
+
+  // Observe all animation containers
+  document.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('.animation-container').forEach((container) => {
+      observer.observe(container);
+    });
+  });
+
+  // Re-observe on Astro view transitions
+  document.addEventListener('astro:page-load', () => {
+    document.querySelectorAll('.animation-container').forEach((container) => {
+      observer.observe(container);
+    });
+  });
+</script>
+
+<style>
+  .animation-container {
+    position: relative;
+    display: inline-block;
+  }
+
+  .animation-container canvas {
+    opacity: 0;
+    transition: opacity var(--dur-normal, 200ms) ease-out;
+  }
+</style>

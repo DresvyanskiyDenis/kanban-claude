@@ -1,0 +1,7 @@
+# PROVENANCE: brand
+
+- Copied on 2026-11-16 from an earlier private project (symlinks resolved to real files).
+- Source: Upstream https://github.com/nextlevelbuilder/ui-ux-pro-max-skill, MIT, installed in an earlier private project via `npx skills add` (skills-lock.json).
+- Caveat: Referenced by the site pipeline. Not re-vetted.
+- Not re-read file by file during the copy; re-vet before changing or upgrading.
+- LICENSE: upstream repo-root `LICENSE` (MIT, Copyright (c) 2024 Next Level Builder), verbatim, from tag v2.15.0 (`a38d04c3d5c298c851dbe5e6ee1965ee3de42cb5`), added 2026-12-17. This copy names no commit, so the tag is inferred; the file is unchanged upstream since 2025-12-05.

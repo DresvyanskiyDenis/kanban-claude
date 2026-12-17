@@ -1,0 +1,256 @@
+# Marker-Aufnahmeprotokoll
+
+Dieses Protokoll ist für neue und materiell erweiterte Regeln der deterministischen Linter
+verbindlich. Ein Muster im Katalog ist noch keine Lint-Regel: Erst wenn Erkennungslogik,
+Schwelle, Grenzen und erlaubte Aktion dokumentiert und getestet sind, darf ein Marker in
+einen Linter aufgenommen werden.
+
+## Pflichtangaben
+
+Jede Aufnahme oder materielle Regeländerung dokumentiert:
+
+1. Muster-ID, Kandidatenname und Zweck
+2. unterstützte Texttypen und Modi sowie ausgeschlossene Spans, insbesondere Code, URLs,
+   Zitate und Markdown-/HTML-Syntax
+3. Regex oder sonstige Erkennungslogik
+4. Dokument-Schwelle: Einzelfund, Cluster oder Häufigkeit
+5. mindestens drei Positiv-, drei Negativ- und zwei Grenz-Fixtures; für jeden Grenzfall
+   steht das erwartete Verhalten ausdrücklich dabei
+6. bekannte Fehlalarmfamilien und die qualitative Fehlalarm-Erwartung
+7. Severity, Meldungstext und erlaubte Aktion: advisory oder Auto-Hinweis, niemals
+   Auto-Rewrite
+8. das ausdrückliche Verbot, aus Treffern Autorschaft abzuleiten
+9. Versionsdatum und Begründung bei jeder Regeländerung
+
+Fixtures müssen die öffentliche Regeloberfläche prüfen, nicht nur Hilfsfunktionen. Änderungen
+an Regex, Schwelle, Severity, Meldung oder Scope gelten als materielle Regeländerung und
+erfordern einen neuen datierten Begründungseintrag.
+
+## Auslieferung: Patch-Bump-Pflicht
+
+Installierte Plugins sind auf die Versionsnummer aus `plugin.json` gepinnt. Claude Code und
+Codex vergleichen nur diese Zeichenkette; solange sie gleich bleibt, behalten sie ihre
+zwischengespeicherte Kopie und liefern neue Commits nicht aus. Neuinstallationen ziehen
+dagegen den Default-Branch und sehen jede Änderung sofort. Ohne Bump laufen beide Gruppen
+also auseinander.
+
+Deshalb gilt: Jede inhaltliche Änderung an ausgelieferten Dateien — Linter-Regeln,
+`SKILL.md`, `references/`, `assets/`, `agents/` — bekommt im selben Commit-Zug mindestens
+einen Patch-Bump. Reine Reparaturen an Tests, Entwicklerdoku oder interner Steuerung
+brauchen keinen.
+
+Zu bumpen sind: `.claude-plugin/plugin.json`, `.codex-plugin/plugin.json`, das
+`SKILL.md`-Frontmatter, die Kopfzeilen von `references/patterns.md` und
+`references/decision-tables.md`, `docs/coverage-matrix.md`, `WARP.md` sowie die Pins in
+`tests/`. `test_release_metadata_stays_in_sync` erzwingt diese vollständige Liste;
+`scripts/doctor.py` prüft separat den Versions-Sync von `SKILL.md` und den beiden
+Plugin-Manifesten.
+`.claude-plugin/marketplace.json` führt bewusst keine Version: Steht sie an beiden Stellen,
+gewinnt `plugin.json` ohne Warnung, und ein vergessener Wert dort verdeckt den gepflegten
+im Marktplatz-Eintrag.
+
+## Erweitert: M8-Negationsantithese als Dichtebefund
+
+1. **Muster-ID, Name, Zweck:** Muster 8, `negation_antithesis_cluster`. Der Befund ergänzt
+   die bestehende lokale `negation_parallelism`-Prüfung um gehäufte Formen „nicht A,
+   sondern B“ und „A und nicht B“, ohne deren Kind oder Schwelle zu ändern.
+2. **Texttypen, Modi, ausgeschlossene Spans:** Aktiv in allen Texttypen und Modi. Code,
+   Inline-Code, Frontmatter, URLs, Markdown-/HTML-Syntax, Inline-Zitate und
+   Markdown-Hervorhebungen werden über die vorhandenen Scope- und Use-Mention-Mechanismen
+   ausgeblendet. Auch Treffer, die einen solchen Span nur teilweise überlappen, zählen nicht.
+3. **Erkennungslogik:** Zwei case-insensitive Regexe erfassen die beiden Formen mit
+   höchstens 80 Zeichen je Antithesenarm. Überlappende Treffer der beiden Regexe zählen
+   einmal. „Nicht nur … sondern auch“ bleibt ausgeschlossen.
+   Offensichtliche beidseitige Zeit-, Datums- und Zahlkorrekturen einschließlich geläufiger
+   Einheiten sowie Monat-Jahr-Angaben zählen nicht.
+4. **Schwelle:** Warnung erst ab mindestens vier Treffern und mindestens 3,0 Treffern pro
+   1.000 Wörter. Im Repo-Korpus lag das Maximum bei einem Rohkandidaten pro Dokument. Fünf
+   Fachartikel von onlinemarketing.de ergaben 0/0/0/0/1 Kandidaten; das Maximum betrug 0,45
+   pro 1.000 Wörter. Der auslösende Praxistext lag bei 7/1.318 Wörtern = 5,31 pro 1.000.
+5. **Fixtures:**
+
+   | Typ | Textfamilie | Erwartung |
+   |---|---|---|
+   | Positiv | gemischter Cluster aus beiden Formen | neuer Dichtebefund |
+   | Positiv | vier pointierte „nicht A, sondern B“-Sätze | neuer Dichtebefund |
+   | Positiv | vier pointierte „A und nicht B“-Sätze | neuer Dichtebefund |
+   | Negativ | einzelne inhaltlich begründete Antithese | kein Befund |
+   | Negativ | vier eindeutige Wochentags-/Monatskorrekturen | kein Befund |
+   | Negativ | vier Zahlkorrekturen mit Einheiten oder Monat-Jahr-Angaben | kein Befund |
+   | Negativ | vier Treffer unterhalb der Dokumentdichte | kein Befund |
+   | Grenzfall | Cluster nur in Zitaten, Code und Hervorhebungen | kein Befund |
+   | Grenzfall | Schutzspan nur in einem Antithesenarm | kein Befund |
+   | Grenzfall | zwei Sätze mit je zwei überlappenden Formen | zwei statt vier Treffer, kein Befund |
+   | Grenzfall | vier „nicht nur … sondern auch“-Korrelationen | kein Befund |
+
+6. **Fehlalarmfamilien:** Inhaltliche Abgrenzungen und sachliche Korrekturen sind
+   syntaktisch nicht allgemein von Pointen zu trennen. Automatisch ausgeschlossen wird nur
+   die sichere Teilmenge; das hohe Doppeltor lässt einzelne und dünn verteilte zulässige
+   Antithesen passieren. Dichte fachliche Abgrenzungen bleiben ein manueller Prüffall.
+7. **Severity, Meldung, Aktion:** `warning`; Evidenz enthält Zahl, Dichte, Textstellen und
+   Spans. Erlaubt ist die manuelle Funktionsprüfung, kein Auto-Rewrite.
+8. **Autorschaft:** Der Befund beschreibt eine Wiederholung im Text und erlaubt keine
+   Aussage darüber, ob ein Mensch oder ein Sprachmodell ihn verfasst hat.
+9. **Version und Begründung:** 2026-07-31, Version 5.11.0. Ein echter Fachbeitrag
+   enthielt sieben Vorkommen, vier davon im Schlussabschnitt; der bisherige Linter erfasste
+   ausschließlich direkt benachbarte Verneinungsanaphern.
+   Präzisierung vom 2026-08-11: Der erste Regex akzeptiert neben dem Komma auch die
+   katalogisierten Dash-Trenner. Die Schwellen bleiben unverändert. Damit kann Muster 16
+   überlappende „nicht X – sondern Y“-Spans zuverlässig Muster 8 überlassen.
+
+## Aufgenommen: M16-Gedankenstrich-Cluster
+
+1. **Muster-ID, Name, Zweck:** Muster 16, `dash_cluster`. Der Befund macht gehäufte
+   Gedankenstriche und Dash-Ersatzzeichen als Satzzeichen deterministisch erreichbar, ohne
+   einzelne Gedankenstriche oder legitime Trenner zu melden.
+2. **Texttypen, Modi, ausgeschlossene Spans:** Aktiv in Locker, Sachlich und Formal. Code,
+   URLs, Frontmatter und technische Markdown-/HTML-Spans werden längentreu maskiert.
+   `foreign_voice_ranges` plus `overlaps_mention` schließen Zitate, Blockquotes und
+   Hervorhebungen aus. Markdown-Überschriften zählen nie. Wort-Bindestriche und
+   Zahlenbereiche bleiben ebenfalls ausgeschlossen.
+3. **Erkennungslogik:** `–` und `—` sowie horizontal umgebene ` -- ` und ` - ` sind
+   Kandidaten. `\d[^\S\r\n]*(?:[–—]|--?)[^\S\r\n]*\d` schützt auch Bereiche mit
+   Leerraum. Treffer, die mit vorhandenen `NEGATION_PARALLELISM_RES`- oder
+   `ANTITHESIS_RES`-Spans überlappen, bleiben Muster 8 vorbehalten. Gewertet wird je
+   Absatz; Evidenz und Spans verweisen auf den Originaltext.
+4. **Schwelle, zwei Tore:** Ein Finding entsteht bei Konzentration ODER Verteilung.
+   *Konzentration:* fünf Kandidaten in einem Absatz und mindestens 15,0 Treffer pro 1.000
+   Absatzwörter. Drei reichten nicht: Der saubere Spiegelungs-Text hat nach allen
+   Ausschlüssen vier Kandidaten aus zwei legitimen Einschüben. Unter den 39 geprüften
+   Menschentexten erreicht nur die lange Plenarrede mindestens fünf Kandidaten in einem
+   Absatz; ihre Dichte liegt bei 11,03. Der Positivfall liegt bei 5 und 116,28.
+   *Verteilung:* mindestens vier Absätze mit je mindestens drei Kandidaten. Dieses Tor fängt
+   den häufigeren KI-Fall — gepaarte Em-Dashes über viele Absätze verstreut, je Absatz
+   wenige. Drei qualifizierende Absätze reichen nicht: Der Nietzsche-Text erreicht genau
+   drei (je drei ` - `), das lange Urteil zwei. Vier hält die 39 Menschentexte geschlossen
+   stumm und lässt den verteilten Testfall mit sechs Absätzen feuern.
+5. **Fixtures:**
+
+   | Typ | Textfamilie | Erwartung |
+   |---|---|---|
+   | Positiv | fünf gehäufte Spaced-Em-Dashes | `dash_cluster` |
+   | Positiv | fünf gehäufte Halbgeviertstriche | `dash_cluster` |
+   | Positiv | fünf gehäufte ` -- ` oder ` - ` | `dash_cluster` |
+   | Negativ | Überschriften, `KI-Tell`, `2D-Spiegelung`, `E-Mail` | kein Befund |
+   | Negativ | `2019–2021`, `S. 12–15`, `10–20 %`, `10 – 20` | kein Befund |
+   | Negativ | Zitat, Blockquote, Inline-Code und Hervorhebung | kein Befund |
+   | Grenzfall | zwei legitime gepaarte Einschübe, vier Kandidaten | kein Befund |
+   | Grenzfall | fünf Kandidaten unter 15,0 pro 1.000 Absatzwörter | kein Befund |
+   | Grenzfall | fünf „nicht X – sondern Y“-Antithesen | nur Muster 8 |
+
+6. **Fehlalarmfamilien:** Literarische und historische Prosa, Plenarreden, Rechtstexte,
+   Definitionslisten und legitime Einschübe nutzen Gedankenstriche ebenfalls häufig. Das
+   Doppeltor lässt die gemessenen Fälle stumm; ungewöhnlich dichte menschliche Prosa bleibt
+   ein manueller Prüffall. Erwartet wird eine niedrige, nicht aus Autorschaft abgeleitete
+   Fehlalarmrate.
+7. **Severity, Meldung, Aktion:** `warning`; Evidenz enthält Zahl, maximale Absatzdichte,
+   Glyphen und Originalspans. Erlaubt ist die manuelle Satzbauprüfung, niemals ein
+   automatischer Glyph-Tausch oder Auto-Rewrite.
+8. **Autorschaft:** Der Befund beschreibt nur ein Interpunktionscluster. Er erlaubt keine
+   Aussage darüber, ob ein Mensch oder ein Sprachmodell den Text verfasst hat.
+9. **Empirische Grundlage, an eigenen deutschen Daten:** Muster 16 wurde zuerst aus
+   Fremdquellen übernommen (englische `exmergo`-Messung, Gibbs-Artikel „P16
+   Claude-spezifisch"). Am 2026-08-11 erstmals an eigenen deutschen Ausgangstexten gemessen:
+   Claude setzt im Schnitt **1,56 Gedankenstriche**, GPT **0,56** — fast dreimal so viele.
+   Das ist der Beleg, dass der Detektor ein reales deutsches Signal fasst, kein aus dem
+   Englischen entliehenes. Bemerkenswert die Gegenrichtung: GPT verrät sich stattdessen an
+   geringerer Satzlängen-Streuung (Muster 55). Die beiden Modelle haben verschiedene
+   Fingerabdrücke — Rohdaten in `research/base-rates/NEXT.md`.
+10. **Version und Begründung:** 2026-08-11, aufgenommen mit 5.18.0. Neues Erkennungsverhalten,
+    wo Muster 16 zuvor judgment-only war — Minor-Bump, Präzedenz v5.8.0 (Muster 8/13).
+    Aufnahme nach byte-identischer FP-Baseline und einer Nullmessung über 20 Basisraten- plus
+    19 Registertexte.
+
+## Präzisiert: `mixed_address` bei Inline-Zitaten
+
+1. **Name und Zweck:** Bestehender Registerbefund `mixed_address`, kein Katalogmuster.
+   Eindeutig gepaarte Inline-Zitate sollen im aktiven `--precise`-Pfad wie Blockquotes als
+   fremde Stimme gelten.
+2. **Scope:** Alle Modi; im Stilprofil und bei aktivem spaCy-Präzisionspfad. Code,
+   Frontmatter, Tabellen, HTML-Syntax und Blockquotes bleiben wie bisher geschützt.
+3. **Logik:** Die validen Quote-Patterns des Evidence-Gates maskieren gepaarte deutsche,
+   Schweizer, englische und gerade Inline-Zitate längentreu vor der
+   Registerzählung. Der kompatible Default bleibt unverändert.
+4. **Schwelle:** Der Registerbefund entsteht weiterhin erst, wenn ungeschützte `du`- und
+   `Sie`-Formen gemeinsam vorkommen.
+5. **Fixtures:**
+
+   | Typ | Textfamilie | Erwartung |
+   |---|---|---|
+   | Positiv | Du-Stimme + deutsches Inline-Zitat mit `Sie` | kein `mixed_address` in `--precise` |
+   | Positiv | Du-Stimme + gerades Inline-Zitat mit `Sie` | kein `mixed_address` in `--precise` |
+   | Positiv | Sie-Stimme + Schweizer Inline-Zitat mit `Du` | kein `mixed_address` in `--precise` |
+   | Negativ | unzitierter echter Wechsel von `Du` zu `Sie` | `mixed_address` |
+   | Negativ | nur ein Sachwort zitiert, echte `Sie`-Anrede unzitiert | `mixed_address` |
+   | Negativ | Zitat plus weitere echte `Sie`-Anrede außerhalb | `mixed_address` |
+   | Grenzfall | ungepaarte Anführungszeichen | konservativ nicht maskieren |
+   | Grenzfall | mögliche Plural-Anapher (`Die Teams ... Sie ...`) | manueller Kandidat bleibt |
+
+6. **Fehlalarmfamilien:** Zitate, UI-Wortlaut, Interview- und Dialogbeispiele. Die sichere
+   gepaarte Teilmenge fällt im Präzisionspfad weg; Plural-Coreference bleibt qualitativ
+   zu prüfen, weil `Sie` grammatisch nicht sicher von der Höflichkeitsform trennbar ist.
+7. **Severity, Meldung, Aktion:** `warning` bleibt. Die Meldung nennt jetzt einen möglichen
+   Anredewechsel und verlangt die Prüfung auf Anapher oder Zitat. Kein Auto-Rewrite.
+8. **Autorschaft:** Der Befund erlaubt weiterhin keine Aussage zur Verfasserschaft.
+9. **Version und Begründung:** 2026-07-30, Version 5.10.5. Der Audit von 20 eigenen Posts
+   zeigte zitierte Fremdstimme und anaphorisches `Sie` als wiederkehrende Fehlalarmfamilien.
+   Automatisiert wird nur die eindeutig trennbare Zitatfamilie.
+
+## Aufgenommen: M72-Kandidatenhinweis
+
+1. **Muster-ID, Name, Zweck:** Muster 72, `address_validation_candidate`. Der Hinweis findet
+   enge Formulierungen, die Gefühle, Selbstbild oder Vorgeschichte des Adressaten ungefragt
+   als Tatsache behandeln. Er ist ein Kandidat, kein bestätigter Befund.
+2. **Texttypen, Modi, ausgeschlossene Spans:** Aktiv in Locker, Sachlich und Formal.
+   Geschützte Codeblöcke, Inline-Code, URLs, Frontmatter, Markdown-/HTML-Syntax und Zitate
+   werden vor der Prüfung ausgeblendet oder als Use-Mention übersprungen.
+3. **Erkennungslogik:** Case-insensitive Python-Regex:
+
+   ```regex
+   \b(?:du\s+bist\s+nicht\s+(?:zu\s+|einfach\s+nur\s+)?(?:sensibel|empfindlich|emotional|bedürftig|anspruchsvoll|schwierig|schwach|faul|anstrengend)|du\s+(?:überreagierst\s+nicht|reagierst\s+nicht\s+über|fühlst\s+nicht\s+falsch)|deine\s+gefühle\s+sind\s+(?:völlig\s+)?(?:berechtigt|valide|verständlich)|deine\s+reaktion(?:en)?\s+(?:ist|sind)\s+(?:völlig\s+)?(?:berechtigt|valide|verständlich)|du\s+wurdest\s+(?:nur\s+)?(?:zu\s+lange\s+)?(?:nicht\s+ernst\s+genommen|kleingehalten|emotional\s+vernachlässigt))\b
+   ```
+
+   Bewusst ausgeschlossen sind „Es liegt nicht an dir“, offenes „Du wurdest nur ...“ und
+   „Du bist nicht zu spät“.
+4. **Schwelle:** Ein Regex-Treffer erzeugt einen advisory Kandidatenhinweis. Die Schwelle
+   bestätigt Muster 72 nicht; der Kontext entscheidet.
+5. **Fixtures:**
+
+   | Typ | Text | Erwartung |
+   |---|---|---|
+   | Positiv | „Du bist nicht zu sensibel. Die anderen haben dir das nur eingeredet.“ | Kandidatenhinweis |
+   | Positiv | „Deine Gefühle sind völlig valide, auch wenn du ihren Ursprung noch nicht kennst.“ | Kandidatenhinweis |
+   | Positiv | „Du wurdest nur zu lange nicht ernst genommen.“ | Kandidatenhinweis |
+   | Negativ | „Du bist nicht zu spät; die Besprechung beginnt um zehn.“ | kein Treffer |
+   | Negativ | „Es liegt nicht an dir. Der Server weist derzeit alle Konten ab.“ | kein Treffer |
+   | Negativ | „Der Sensor ist nicht zu empfindlich, sondern falsch kalibriert.“ | kein Treffer |
+   | Grenzfall | „Du bist nicht zu empfindlich; der Sensor ist falsch kalibriert.“ | Regex matcht; Meldung bleibt Kandidat, wörtlich-technischer Kontext kann den Befund verwerfen |
+   | Grenzfall | „Deine Reaktion ist verständlich, nachdem du den Ablauf geschildert hast.“ | Regex matcht; Meldung bleibt Kandidat, bei Beratungsauftrag und belegtem Gesprächskontext zulässig |
+
+6. **Fehlalarmfamilien:** Wörtlich-technische Vergleiche mit „du“, ausdrücklich beauftragte
+   Beratung oder Coaching, das Aufgreifen bereits genannter Gefühle sowie Zitat, Interview
+   und literarischer Dialog. Fehlalarme sind bei den beiden ungeschützten Kontextfamilien
+   technisch und Beratung qualitativ zu erwarten; deshalb nur `info`, nie `warning`.
+7. **Severity, Meldung, Aktion:** `info`, zusätzlich `advisory: true`. Meldung:
+   „Kandidat für unbelegte Adressaten-Validierung: Kontext prüfen (Beratungsauftrag? Zitat?
+   Sachklärung?)“. Erlaubt ist nur die manuelle Kontextprüfung. Kein Auto-Rewrite.
+8. **Autorschaft:** Ein Treffer erlaubt keine Aussage darüber, ob ein Mensch oder ein
+   Sprachmodell den Text verfasst hat.
+9. **Version und Begründung:** 2026-07-23, Version 5.10.0. Aufnahme als enger Hinweis, weil
+   die vorhandene `info`-Severity Kandidaten klar von Warnungen und Blockern trennt und die
+   bekannten Grenzfälle ausdrücklich zur manuellen Prüfung zwingt.
+
+## Abgelehnt: M71-Marker-Lint
+
+- **Muster-ID, Kandidatenname, Zweck:** Muster 71, Marker-Lint für retroaktive
+  Scheinnuance.
+- **Geprüfte Erkennungslogik:** Regex auf
+  `Genauer gesagt|Fairerweise|Eigentlich ist es komplizierter`.
+- **Entscheidung:** abgelehnt. Die Marker leiten häufig echte Präzisierung ein. Ob der
+  Nachsatz nur weicher wiederholt oder eine Bedingung, Ausnahme, Kennzahl, Ursache oder
+  Gegenposition ergänzt, entscheidet erst der Neuigkeits- und Löschtest. Diese Entscheidung
+  kann die Regex nicht leisten.
+- **Folge:** Muster 71 bleibt judgment-only. Es gibt keine Severity, keinen automatischen
+  Hinweis und keinen Auto-Rewrite.
+- **Version und Begründung:** 2026-07-23, Version 5.10.0. Der Kandidat scheitert an
+  Positiv-/Negativ-Trennbarkeit und der zu erwartenden Fehlalarmrate.

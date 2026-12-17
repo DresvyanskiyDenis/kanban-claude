@@ -1,0 +1,12 @@
+{
+  "name": "kanban-claude",
+  "version": "0.4.0.dev12",
+  "description": "A local kanban board whose cards are worked by headless Claude Code agents. The roles (builder, designer, researcher, PR reviewer, Atlassian writer, marketer, SEO, presenter) come in the kc-* plugins of the same marketplace.",
+  "author": { "name": "DresvyanskiyDenis", "url": "https://github.com/DresvyanskiyDenis" },
+  "homepage": "https://github.com/DresvyanskiyDenis/kanban-claude",
+  "repository": "https://github.com/DresvyanskiyDenis/kanban-claude",
+  "license": "MIT",
+  "keywords": ["kanban", "agents", "code-review", "automation"],
+  "dependencies": [],
+  "types": "./types/index.d.ts"
+}
